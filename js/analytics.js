@@ -1,4 +1,4 @@
-// GA.Spas analytics — loaded on EVERY page (from GA_HEAD in the generator).
+// UnwindMap analytics — loaded on EVERY page (from GA_HEAD in the generator).
 // Page views are tracked automatically by the GA4 gtag config. This module adds
 // event tracking for:
 //   • every spa "store" interaction — call, website, directions, save, claim, open

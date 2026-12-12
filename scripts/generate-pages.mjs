@@ -1,6 +1,6 @@
 // Static SEO site generator.
 //
-// Output dir `ga/` is the PUBLISH ROOT — it deploys to ga.spas.artivicolab.com,
+// Output dir `ga/` is the PUBLISH ROOT — it deploys to unwindmap.com,
 // so URLs have no `/ga/` prefix. Clean-URL, folder-per-page tree:
 //
 //   ga/index.html                      → /                       (Georgia home)
@@ -37,7 +37,7 @@ import { topOfState, mostRated, mostRatedFiveStar, hiddenGem, score } from './to
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GA_DIR = ROOT;   // publish AT the repo root so the deploy serves the home at "/" (no /ga segment)
 const MIN_LISTINGS = 1;                               // raise to ~3 before launch
-const BASE_URL = 'https://ga.spas.artivicolab.com';   // for canonical + sitemap
+const BASE_URL = 'https://unwindmap.com';              // for canonical + sitemap
 
 // Build version for the footer: package.json version + git short SHA.
 const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
@@ -47,7 +47,7 @@ const BUILD = `v${VERSION}${SHA ? ` · ${SHA}` : ''}`;
 const ASSET_VER = encodeURIComponent(`${VERSION}${SHA ? `.${SHA}` : ''}`); // cache-bust ?v=
 const YEAR = new Date().getFullYear();   // freshness hook in <title> ("Updated 2026")
 
-// PWA: manifest + icons so visitors can install GA.Spas to their home screen
+// PWA: manifest + icons so visitors can install UnwindMap to their home screen
 // (the whole point — if they forget the URL, the icon's right there). Injected
 // into every page <head>.
 const PWA_HEAD = `<link rel="manifest" href="/manifest.webmanifest"/>
@@ -58,7 +58,7 @@ const PWA_HEAD = `<link rel="manifest" href="/manifest.webmanifest"/>
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-title" content="GA.Spas"/>
+<meta name="apple-mobile-web-app-title" content="UnwindMap"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <script defer src="/js/pwa.js?v=${ASSET_VER}"></script>`;
 
@@ -187,12 +187,12 @@ function areaIntro(pool, lead, place = '', closer = CLOSE_DISTANCE) {
 // then aggregate CTR per variant index.
 //   `ind` is the industry phrase — title-case for titles ("Spas", "Med Spas"),
 //   lower-case for descriptions ("day spas, med spas & massage studios"); `place`
-//   already carries the state ("Macon, GA"). The "| Georgia Spa Directory" suffix
+//   already carries the state ("Macon, GA"). The "| UnwindMap" suffix
 //   stays LOCKED on every title — Google derives the SERP site name from it (see
 //   CLAUDE.md), so it must never vary. APPEND new variants, never reorder/remove:
 //   the modulo assignment depends on index, so a reorder reshuffles every page and
 //   resets the experiment. Keep descriptions ≤ ~155 rendered chars (& is 1 char).
-const SITE_SUFFIX = ' | Georgia Spa Directory';
+const SITE_SUFFIX = ' | UnwindMap';
 const TITLE_VARIANTS = [
   (ind, place) => `Best ${ind} in ${place} — Top Rated (${YEAR})`,
   (ind, place) => `Top ${ind} in ${place} — Ratings, Hours & Directions`,
@@ -290,8 +290,8 @@ function shell({ title, desc, path, jsonLd = '', body, noindex = false }) {
   <meta property="og:image" content="${BASE_URL}/images/og-cover.jpg">
   <meta property="og:image:width" content="1731">
   <meta property="og:image:height" content="909">
-  <meta property="og:image:alt" content="GA.Spas — find your perfect spa in Georgia">
-  <meta property="og:site_name" content="Georgia Spa Directory">
+  <meta property="og:image:alt" content="UnwindMap — find your perfect spa in Georgia">
+  <meta property="og:site_name" content="UnwindMap">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="${BASE_URL}/images/og-cover.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -345,13 +345,13 @@ ${body}
       <div class="footer-col">
         <h4>Company</h4>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=GA.Spas%20enquiry">Contact us</a>
+        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
         <a href="/privacy/">Privacy policy</a>
         <a href="/terms/">Terms of service</a>
       </div>
     </div>
     <div class="container footer-base">
-      <span>© 2026 GA Spas · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
+      <span>© 2026 UnwindMap · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
       <a class="btn btn-secondary" href="/pricing/">List your spa →</a>
     </div>
   </footer>
@@ -732,11 +732,11 @@ function homeStylePage({ relPath, canonical, pool, title, desc, heroEyebrow, her
   // Organization brand entity. These are what make the homepage SERP result rich.
   if (canonical === '/') {
     graph.push({
-      '@type': 'WebSite', name: 'Georgia Spa Directory', alternateName: 'GA Spas', url: BASE_URL + '/',
+      '@type': 'WebSite', name: 'UnwindMap', alternateName: 'Unwind Map', url: BASE_URL + '/',
       potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${BASE_URL}/search/?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
     });
     graph.push({
-      '@type': 'Organization', name: 'Georgia Spa Directory', alternateName: 'GA Spas', url: BASE_URL + '/', logo: `${BASE_URL}/images/og-cover.jpg`,
+      '@type': 'Organization', name: 'UnwindMap', alternateName: 'Unwind Map', url: BASE_URL + '/', logo: `${BASE_URL}/images/og-cover.jpg`,
       description: `A directory of ${ACTIVE.length} day spas, med spas, and massage studios across Georgia.`,
     });
   }
@@ -749,8 +749,8 @@ function homeStylePage({ relPath, canonical, pool, title, desc, heroEyebrow, her
 <meta property="og:image" content="${BASE_URL}/images/og-cover.jpg"/>
 <meta property="og:image:width" content="1731"/>
 <meta property="og:image:height" content="909"/>
-<meta property="og:image:alt" content="GA.Spas — find your perfect spa in Georgia"/>
-<meta property="og:site_name" content="Georgia Spa Directory"/>
+<meta property="og:image:alt" content="UnwindMap — find your perfect spa in Georgia"/>
+<meta property="og:site_name" content="UnwindMap"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:image" content="${BASE_URL}/images/og-cover.jpg"/>`;
   const geoC = geoPoint || (fillCity && cityCentroid[fillCity]);
@@ -988,13 +988,13 @@ ${showTesti ? `<section class="band testi-band">
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=GA.Spas%20enquiry">Contact us</a>
+        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
     </div>
     <div class="foot-bot">
-      <span>© 2026 GA Spas · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
+      <span>© 2026 UnwindMap · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
       <a class="foot-list" href="/pricing/">List your spa →</a>
     </div>
   </div>
@@ -1011,7 +1011,7 @@ ${showTesti ? `<section class="band testi-band">
 // Georgia home
 homeStylePage({
   relPath: '', canonical: '/', pool: ACTIVE, activePill: 'all',
-  title: 'Best Spas in Atlanta &amp; Georgia | Georgia Spa Directory',
+  title: 'Best Spas in Atlanta &amp; Georgia | UnwindMap',
   desc: `${ACTIVE.length} day spas, med spas & massage studios across Atlanta & ${live.length} Georgia cities — compare ratings & reviews, find Black-owned spas, and book direct.`,
   heroEyebrow: "Georgia's spa &amp; wellness directory",
   heroH1: 'Find your <em>perfect</em><br>spa in Georgia',
@@ -1029,7 +1029,7 @@ homeStylePage({
   const boSpas = ACTIVE.filter(s => s.blackOwned);
   homeStylePage({
     relPath: 'black-owned', canonical: '/black-owned/', pool: boSpas, activePill: 'bo',
-    title: 'Black-Owned Spas in Atlanta &amp; Georgia | Georgia Spa Directory',
+    title: 'Black-Owned Spas in Atlanta &amp; Georgia | UnwindMap',
     desc: `Discover Georgia's best Black-owned spas, med spas, and massage studios — verified, featured, and easy to find across Atlanta and beyond.`,
     heroEyebrow: 'Community first',
     heroH1: "Georgia's best<br><em>Black-owned</em> spas",
@@ -1058,7 +1058,7 @@ write('cities', `<!DOCTYPE html>
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>All Georgia spa cities | Georgia Spa Directory</title>
+<title>All Georgia spa cities | UnwindMap</title>
 <meta name="description" content="Browse spas in all ${live.length} Georgia cities — day spas, med spas, and massage from Atlanta to Savannah."/>
 <link rel="canonical" href="${BASE_URL}/cities/"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -1151,13 +1151,13 @@ ${PWA_HEAD}
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=GA.Spas%20enquiry">Contact us</a>
+        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
     </div>
     <div class="foot-bot">
-      <span>© 2026 GA Spas · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
+      <span>© 2026 UnwindMap · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
       <a class="foot-list" href="/pricing/">List your spa →</a>
     </div>
   </div>
@@ -1212,7 +1212,7 @@ write('pricing', `<!DOCTYPE html>
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Pricing — list your spa | Georgia Spa Directory</title>
+<title>Pricing — list your spa | UnwindMap</title>
 <meta name="description" content="Simple pricing for Georgia spa owners. Free ghost listing, Standard at $9/mo, Premium at $20/mo. The card is the product — scan, compare, call."/>
 <link rel="canonical" href="${BASE_URL}/pricing/"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -1284,7 +1284,7 @@ ${PWA_HEAD}
 
     </div>
     <div class="bo-free">✦ <strong>The Black-owned badge is free on every plan</strong> — even Free. Just message us from your business email and we'll verify and add it. <a href="mailto:artivicolab@gmail.com?subject=GASpas%20Black-owned%20verification">Verify your spa →</a></div>
-    <p class="pricing-note">Three tiers. One card. The difference is visible at a glance — free cards look thin, standard cards look solid, premium cards look like the place you want to book. Questions? <a href="mailto:artivicolab@gmail.com?subject=GA.Spas%20enquiry">Contact us</a>.</p>
+    <p class="pricing-note">Three tiers. One card. The difference is visible at a glance — free cards look thin, standard cards look solid, premium cards look like the place you want to book. Questions? <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>.</p>
   </div>
 </section>
 
@@ -1315,13 +1315,13 @@ ${PWA_HEAD}
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=GA.Spas%20enquiry">Contact us</a>
+        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
     </div>
     <div class="foot-bot">
-      <span>© 2026 GA Spas · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
+      <span>© 2026 UnwindMap · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
       <a class="foot-list" href="/pricing/">List your spa →</a>
     </div>
   </div>
@@ -1336,8 +1336,8 @@ ${PWA_HEAD}
 
 // hair salons — coming soon (keeps the homepage pill from 404ing)
 write('category/hair-salons', shell({
-  title: 'Hair salons in Georgia | Georgia Spa Directory',
-  desc: 'Hair salons are coming soon to GA Spas.',
+  title: 'Hair salons in Georgia | UnwindMap',
+  desc: 'Hair salons are coming soon to UnwindMap.',
   path: '/category/hair-salons/', noindex: true,
   body: `    <section class="hero"><h1>Hair salons — coming soon</h1>
       <p>We're a spa directory first; hair salons are next. <a href="/">Browse spas</a> in the meantime.</p></section>`,
@@ -1391,7 +1391,7 @@ for (const { slug, name, listings } of live) {
     counts.cityBO++;
     homeStylePage({
       relPath: `${slug}/black-owned`, canonical: `/${slug}/black-owned/`, pool: cityBO, activePill: 'bo', noindex: thin,
-      title: `Best Black-Owned Spas in ${name}, GA — Top Rated (${YEAR}) | Georgia Spa Directory`,
+      title: `Best Black-Owned Spas in ${name}, GA — Top Rated (${YEAR}) | UnwindMap`,
       desc: `Discover & support the best Black-owned day spas, med spas & massage studios in ${name}, GA — verified ratings, hours & directions to book.`,
       heroEyebrow: 'Community first',
       heroH1: `<em>Black-owned</em> spas<br>in ${name}`,
@@ -1478,7 +1478,7 @@ for (const c of counties) {
     '@context': 'https://schema.org', '@type': 'CollectionPage',
     name: `Spas in ${c.name} County, Georgia`, url: canonical,
     breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'GA Spas', item: BASE_URL + '/' },
+      { '@type': 'ListItem', position: 1, name: 'UnwindMap', item: BASE_URL + '/' },
       { '@type': 'ListItem', position: 2, name: 'Counties', item: BASE_URL + '/counties/' },
       { '@type': 'ListItem', position: 3, name: `${c.name} County`, item: canonical },
     ] },
@@ -1491,10 +1491,10 @@ for (const c of counties) {
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Best Spas in ${esc(c.name)} County, GA — Top Rated (${YEAR}) | Georgia Spa Directory</title>
+<title>Best Spas in ${esc(c.name)} County, GA — Top Rated (${YEAR}) | UnwindMap</title>
 <meta name="description" content="Find & compare the best day spas, med spas & massage in ${esc(c.name)} County, GA — top-rated across ${c.cities.length} ${c.cities.length === 1 ? 'city' : 'cities'}, with hours & directions."/>
 <link rel="canonical" href="${canonical}"/>
-<meta property="og:title" content="Spas in ${esc(c.name)} County, GA | Georgia Spa Directory"/>
+<meta property="og:title" content="Spas in ${esc(c.name)} County, GA | UnwindMap"/>
 <meta property="og:description" content="Day spas, med spas & massage across ${esc(c.name)} County, Georgia."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="${canonical}"/>
@@ -1616,13 +1616,13 @@ ${(() => { const ai = areaIntro(c.listings, `in ${esc(c.name)} County, GA`, '', 
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=GA.Spas%20enquiry">Contact us</a>
+        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
     </div>
     <div class="foot-bot">
-      <span>© 2026 GA Spas · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
+      <span>© 2026 UnwindMap · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
       <a class="foot-list" href="/pricing/">List your spa →</a>
     </div>
   </div>
@@ -1644,7 +1644,7 @@ ${(() => { const ai = areaIntro(c.listings, `in ${esc(c.name)} County, GA`, '', 
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>Spas by county in Georgia — all ${counties.length} counties | Georgia Spa Directory</title>
+<title>Spas by county in Georgia — all ${counties.length} counties | UnwindMap</title>
 <meta name="description" content="Browse spas in every Georgia county — day spas, med spas, and massage across ${counties.length} counties, from Fulton and DeKalb to Chatham and Glynn."/>
 <link rel="canonical" href="${BASE_URL}/counties/"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -1728,13 +1728,13 @@ ${PWA_HEAD}
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=GA.Spas%20enquiry">Contact us</a>
+        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
     </div>
     <div class="foot-bot">
-      <span>© 2026 GA Spas · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
+      <span>© 2026 UnwindMap · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
       <a class="foot-list" href="/pricing/">List your spa →</a>
     </div>
   </div>
@@ -1751,7 +1751,7 @@ for (const e of GA_CITIES) {
   if (liveSlugs.has(e.slug)) continue;
   counts.comingSoon++;
   write(e.slug, shell({
-    title: `Spas in ${e.name}, GA | Georgia Spa Directory`,
+    title: `Spas in ${e.name}, GA | UnwindMap`,
     desc: `Spas in ${e.name}, Georgia — we're expanding here soon. Explore nearby cities in the meantime.`,
     path: `/${e.slug}/`, noindex: true,
     body: `    <section class="hero">
@@ -1774,7 +1774,7 @@ for (const type of [...new Set(ACTIVE.map(s => s.type))]) {
   counts.statewide++;
   homeStylePage({
     relPath: `category/${catSlug(type)}`, canonical: `/category/${catSlug(type)}/`, pool: list, activePill: 'all',
-    title: `Best ${cap(catLabel(type))} in Georgia — Top Rated (${YEAR}) | Georgia Spa Directory`,
+    title: `Best ${cap(catLabel(type))} in Georgia — Top Rated (${YEAR}) | UnwindMap`,
     desc: `Find & compare the best ${catLabel(type)} across Georgia — verified ratings, reviews, hours & directions to book your next visit.`,
     heroEyebrow: `${cap(catLabel(type))} across Georgia`,
     heroH1: `<em>${cap(catLabel(type))}</em><br>in Georgia`,
@@ -1849,7 +1849,7 @@ for (const z of ZIP_AREAS) {
   homeStylePage({
     relPath: `zip/${z.zip}`, canonical: `/zip/${z.zip}/`, pool, activePill: 'all',
     noindex: ni, geoPoint: { lat: z.lat, lng: z.lng }, mapRadius: AREA_RADIUS,
-    title: `Best Spas near ${z.zip} — ${loc} (${YEAR}) | Georgia Spa Directory`,
+    title: `Best Spas near ${z.zip} — ${loc} (${YEAR}) | UnwindMap`,
     desc: `Find & compare the best day spas, med spas & massage near ${z.zip} (${loc}) — top-rated, sorted by distance, with hours & directions.`,
     heroEyebrow: `Spas near ${z.zip} · ${z.city}, Georgia`,
     heroH1: `<em>Spas near</em><br>${z.zip}`,
@@ -1893,7 +1893,7 @@ for (const h of ATL_HOODS) {
   homeStylePage({
     relPath: `atlanta/${h.slug}`, canonical: `/atlanta/${h.slug}/`, pool, activePill: 'all',
     noindex: ni, geoPoint: { lat: h.lat, lng: h.lng }, mapRadius: AREA_RADIUS,
-    title: `Best Spas in ${h.name}, Atlanta, GA — Top Rated (${YEAR}) | Georgia Spa Directory`,
+    title: `Best Spas in ${h.name}, Atlanta, GA — Top Rated (${YEAR}) | UnwindMap`,
     desc: `Find & compare the best day spas, med spas & massage in ${h.name}, Atlanta, GA — top-rated, with hours & directions, sorted by distance.`,
     heroEyebrow: `${h.name} · Atlanta, Georgia`,
     heroH1: `<em>Spas in</em><br>${h.name}`,
@@ -1920,7 +1920,7 @@ for (const h of ATL_HOODS) {
           `<a class="area-link" href="/zip/${z.zip}/">${z.zip}${z.area !== z.city ? ` · ${esc(z.area)}` : ''} <span>${z.count}</span></a>`).join('')}</div></div>`)
     .join('\n      ');
   write('areas', shell({
-    title: 'Spas near you — by neighborhood & zip code in Georgia | Georgia Spa Directory',
+    title: 'Spas near you — by neighborhood & zip code in Georgia | UnwindMap',
     desc: 'Find spas near you in Georgia by neighborhood (Buckhead, Midtown, Sandy Springs) or by zip code. Day spas, med spas & massage sorted by distance.',
     path: '/areas/',
     body: `    <section class="hero"><h1>Spas near you</h1>
@@ -1959,8 +1959,8 @@ write('liked', `<!DOCTYPE html>
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="robots" content="noindex,follow">
-<title>Your saved spas | Georgia Spa Directory</title>
-<meta name="description" content="The spas you've saved on GA Spas."/>
+<title>Your saved spas | UnwindMap</title>
+<meta name="description" content="The spas you've saved on UnwindMap."/>
 <link rel="canonical" href="${BASE_URL}/liked/"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/css/home.css?v=${ASSET_VER}"/>
@@ -2000,8 +2000,8 @@ ${PWA_HEAD}
 <footer>
   <div class="wrap">
     <div class="foot-bot">
-      <span>© 2026 GA Spas · Built in Atlanta</span>
-      <a class="foot-list" href="/">← Back to GA Spas</a>
+      <span>© 2026 UnwindMap · Built in Atlanta</span>
+      <a class="foot-list" href="/">← Back to UnwindMap</a>
     </div>
   </div>
 </footer>
@@ -2040,8 +2040,8 @@ write('search', `<!DOCTYPE html>
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="robots" content="noindex,follow">
-<title>Search spas across Georgia | Georgia Spa Directory</title>
-<meta name="description" content="Search every day spa, med spa, and massage studio in the GA Spas directory by name, city, or service."/>
+<title>Search spas across Georgia | UnwindMap</title>
+<meta name="description" content="Search every day spa, med spa, and massage studio in the UnwindMap directory by name, city, or service."/>
 <link rel="canonical" href="${BASE_URL}/search/"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/css/home.css?v=${ASSET_VER}"/>
@@ -2090,8 +2090,8 @@ ${PWA_HEAD}
 <footer>
   <div class="wrap">
     <div class="foot-bot">
-      <span>© 2026 GA Spas · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
-      <a class="foot-list" href="/">← Back to GA Spas</a>
+      <span>© 2026 UnwindMap · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
+      <a class="foot-list" href="/">← Back to UnwindMap</a>
     </div>
   </div>
 </footer>
@@ -2119,8 +2119,8 @@ write('map', `<!DOCTYPE html>
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="robots" content="noindex,follow">
-<title>Map of spas across Georgia | Georgia Spa Directory</title>
-<meta name="description" content="Every day spa, med spa, and massage studio in the GA Spas directory, plotted on a map with your location."/>
+<title>Map of spas across Georgia | UnwindMap</title>
+<meta name="description" content="Every day spa, med spa, and massage studio in the UnwindMap directory, plotted on a map with your location."/>
 <link rel="canonical" href="${BASE_URL}/map/"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/css/home.css?v=${ASSET_VER}"/>
@@ -2156,8 +2156,8 @@ ${PWA_HEAD}
 <footer>
   <div class="wrap">
     <div class="foot-bot">
-      <span>© 2026 GA Spas · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
-      <a class="foot-list" href="/">← Back to GA Spas</a>
+      <span>© 2026 UnwindMap · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
+      <a class="foot-list" href="/">← Back to UnwindMap</a>
     </div>
   </div>
 </footer>
@@ -2181,14 +2181,14 @@ noindexed.add('/map/');
   const nmCityLinks = live.map(p => `<a class="pill" href="/${p.slug}/">${esc(p.name)}</a>`).join('\n        ');
   const canonical = `${BASE_URL}/spas-near-me/`;
   const faqs = [
-    ['How do I find a spa near me in Georgia?', `Open this page and allow location access — GA Spas instantly lists the day spas, med spas, and massage studios closest to you, sorted by distance, across all ${live.length} Georgia cities. You can also browse by city or ZIP code below.`],
+    ['How do I find a spa near me in Georgia?', `Open this page and allow location access — UnwindMap instantly lists the day spas, med spas, and massage studios closest to you, sorted by distance, across all ${live.length} Georgia cities. You can also browse by city or ZIP code below.`],
     ['Are the spas near me open now?', 'Each listing links to the spa’s own site and Google Maps for current hours, and shows ratings and reviews so you can pick with confidence before you go.'],
-    ['Does GA Spas show Black-owned spas near me?', 'Yes — every Black-owned spa carries a badge, and you can browse the dedicated Black-owned directory. Black-owned status is free to display for any listing.'],
+    ['Does UnwindMap show Black-owned spas near me?', 'Yes — every Black-owned spa carries a badge, and you can browse the dedicated Black-owned directory. Black-owned status is free to display for any listing.'],
   ];
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   const pageLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Spas near me in Georgia', url: canonical,
     breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'GA Spas', item: BASE_URL + '/' },
+      { '@type': 'ListItem', position: 1, name: 'UnwindMap', item: BASE_URL + '/' },
       { '@type': 'ListItem', position: 2, name: 'Spas near me', item: canonical },
     ] } };
   write('spas-near-me', `<!DOCTYPE html>
@@ -2197,10 +2197,10 @@ noindexed.add('/map/');
 <meta charset="UTF-8"/>
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<title>Spas Near Me — Day Spas, Med Spas &amp; Massage | Georgia Spa Directory</title>
+<title>Spas Near Me — Day Spas, Med Spas &amp; Massage | UnwindMap</title>
 <meta name="description" content="Find spas near me in Georgia — see the closest day spas, med spas &amp; massage instantly, sorted by distance, with ratings, reviews, and directions."/>
 <link rel="canonical" href="${canonical}"/>
-<meta property="og:title" content="Spas near me in Georgia | Georgia Spa Directory"/>
+<meta property="og:title" content="Spas near me in Georgia | UnwindMap"/>
 <meta property="og:description" content="The day spas, med spas & massage studios closest to you, across Georgia — sorted by distance."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="${canonical}"/>
@@ -2230,7 +2230,7 @@ ${PWA_HEAD}
   <div class="wrap">
     <div class="eyebrow">Find a spa near you</div>
     <h1 class="serif" style="font-size:clamp(34px,5vw,58px);font-weight:500;line-height:1.05;margin:8px 0 14px">Spas near me</h1>
-    <p class="hero-sub" style="max-width:620px">Allow location and GA Spas shows the day spas, med spas, and massage studios <strong>closest to you</strong> — sorted by distance, with ratings, reviews, and directions. Covering ${ACTIVE.length} spas across ${live.length} Georgia cities.</p>
+    <p class="hero-sub" style="max-width:620px">Allow location and UnwindMap shows the day spas, med spas, and massage studios <strong>closest to you</strong> — sorted by distance, with ratings, reviews, and directions. Covering ${ACTIVE.length} spas across ${live.length} Georgia cities.</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px">
       <button class="btn btn-go" id="nearme-btn" type="button" style="padding:13px 24px">📍 Find spas near me</button>
       <a class="sec-link" href="/map/">See them on the map →</a>
@@ -2273,8 +2273,8 @@ ${PWA_HEAD}
 <footer>
   <div class="wrap">
     <div class="foot-bot">
-      <span>© 2026 GA Spas · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
-      <a class="foot-list" href="/">← Back to GA Spas</a>
+      <span>© 2026 UnwindMap · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
+      <a class="foot-list" href="/">← Back to UnwindMap</a>
     </div>
   </div>
 </footer>
@@ -2316,7 +2316,7 @@ ${GA_HEAD}
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="${BASE_URL}${path}"/>
 <meta property="og:image" content="${BASE_URL}/images/og-cover.jpg"/>
-<meta property="og:site_name" content="Georgia Spa Directory"/>
+<meta property="og:site_name" content="UnwindMap"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/css/home.css?v=${ASSET_VER}"/>
@@ -2367,13 +2367,13 @@ ${body}
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=GA.Spas%20enquiry">Contact us</a>
+        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
     </div>
     <div class="foot-bot">
-      <span>© 2026 GA Spas · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
+      <span>© 2026 UnwindMap · Made by <a class="foot-by" href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a></span>
       <a class="foot-list" href="/pricing/">List your spa →</a>
     </div>
   </div>
@@ -2383,15 +2383,15 @@ ${body}
 
 const LEGAL_UPDATED = 'June 1, 2026';
 write('privacy', brandPage({
-  title: 'Privacy Policy | Georgia Spa Directory',
-  desc: 'How GA.Spas handles information — a static spa directory with no accounts and no backend.',
+  title: 'Privacy Policy | UnwindMap',
+  desc: 'How UnwindMap handles information — a static spa directory with no accounts and no backend.',
   path: '/privacy/',
   body: `    <section class="legal">
       <h1>Privacy Policy</h1>
       <p class="legal-date">Last updated ${LEGAL_UPDATED}</p>
 
       <h2>The short version</h2>
-      <p>GA.Spas is a static directory of spas across Georgia. There are no user accounts, no login, and no server collecting data about you as you browse. We don't run ad networks or sell data.</p>
+      <p>UnwindMap is a static directory of spas across Georgia. There are no user accounts, no login, and no server collecting data about you as you browse. We don't run ad networks or sell data.</p>
 
       <h2>Information we receive</h2>
       <ul>
@@ -2411,31 +2411,31 @@ write('privacy', brandPage({
       <p>The site is served as static files by our hosting provider, which may log standard request data (such as IP address) for security and reliability. Map and "directions" links open Google or Bing Maps, and "Book"/website links open the spa's own site — those services have their own privacy policies.</p>
 
       <h2>Children</h2>
-      <p>GA.Spas is intended for adults and is not directed to children under 13.</p>
+      <p>UnwindMap is intended for adults and is not directed to children under 13.</p>
 
       <h2>Contact</h2>
-      <p>Questions, corrections, or removal requests: <a href="mailto:artivicolab@gmail.com?subject=GA.Spas%20privacy%20request">email us</a>. This policy may be updated; the date above reflects the latest version.</p>
+      <p>Questions, corrections, or removal requests: <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20privacy%20request">email us</a>. This policy may be updated; the date above reflects the latest version.</p>
     </section>`,
 }));
 
 write('terms', brandPage({
-  title: 'Terms of Use | Georgia Spa Directory',
-  desc: 'The terms for using GA.Spas, a static directory of spas across Georgia.',
+  title: 'Terms of Use | UnwindMap',
+  desc: 'The terms for using UnwindMap, a static directory of spas across Georgia.',
   path: '/terms/',
   body: `    <section class="legal">
       <h1>Terms of Use</h1>
       <p class="legal-date">Last updated ${LEGAL_UPDATED}</p>
 
-      <p>By using GA.Spas (the "Site"), you agree to these terms. If you don't agree, please don't use the Site.</p>
+      <p>By using UnwindMap (the "Site"), you agree to these terms. If you don't agree, please don't use the Site.</p>
 
-      <h2>What GA.Spas is</h2>
+      <h2>What UnwindMap is</h2>
       <p>The Site is an informational directory of spas, med spas, and massage studios across Georgia. It's provided for convenience to help people discover businesses. We are not a spa, do not provide spa services, and do not book or process payments on behalf of the businesses listed.</p>
 
       <h2>Accuracy</h2>
       <p>Listing details (names, addresses, phone numbers, hours, ratings) come from third-party and public sources and may be incomplete, out of date, or incorrect. We make no warranty as to accuracy. Always confirm details directly with the business before visiting or booking. Ratings and reviews originate with third-party platforms and reflect their users' opinions, not ours.</p>
 
       <h2>Not an endorsement or affiliation</h2>
-      <p>A listing is not an endorsement. Unless a business has a paid listing it claimed, inclusion does not imply any relationship between GA.Spas and that business. Business names and marks belong to their respective owners.</p>
+      <p>A listing is not an endorsement. Unless a business has a paid listing it claimed, inclusion does not imply any relationship between UnwindMap and that business. Business names and marks belong to their respective owners.</p>
 
       <h2>Listings for business owners</h2>
       <p>Free listings exist to make the directory useful. Paid listings (Standard and Premium) and what each includes are described on our <a href="/pricing/">pricing page</a>. Claiming or paying for a listing means you represent the business or are authorized to act for it. We may edit or remove any listing at our discretion, including for inaccurate or inappropriate content.</p>
@@ -2444,13 +2444,13 @@ write('terms', brandPage({
       <p>Don't scrape, copy, or republish the directory in bulk, attempt to disrupt the Site, or use it to send unsolicited messages to listed businesses.</p>
 
       <h2>Disclaimer &amp; liability</h2>
-      <p>The Site is provided "as is," without warranties of any kind. To the fullest extent allowed by law, GA.Spas and Artivicolab are not liable for any damages arising from your use of the Site or reliance on its information, including dealings with any business you find here.</p>
+      <p>The Site is provided "as is," without warranties of any kind. To the fullest extent allowed by law, UnwindMap and Artivicolab are not liable for any damages arising from your use of the Site or reliance on its information, including dealings with any business you find here.</p>
 
       <h2>Governing law</h2>
       <p>These terms are governed by the laws of the State of Georgia, USA.</p>
 
       <h2>Contact</h2>
-      <p>GA.Spas is made by <a href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a>. Questions about these terms? <a href="mailto:artivicolab@gmail.com?subject=GA.Spas%20terms%20question">Email us</a>. We may update these terms; the date above reflects the latest version.</p>
+      <p>UnwindMap is made by <a href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a>. Questions about these terms? <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20terms%20question">Email us</a>. We may update these terms; the date above reflects the latest version.</p>
     </section>`,
 }));
 
@@ -2471,8 +2471,8 @@ Allow: /
 Sitemap: ${BASE_URL}/sitemap.xml
 `);
 
-// CNAME — GitHub Pages reads this to serve the site at the custom subdomain.
-writeFileSync(join(GA_DIR, 'CNAME'), 'ga.spas.artivicolab.com\n');
+// CNAME — GitHub Pages reads this to serve the site at the custom domain.
+writeFileSync(join(GA_DIR, 'CNAME'), 'unwindmap.com\n');
 
 // Google Search Console — HTML-file verification. Google fetches this exact file
 // at the site root; keep it emitted on every build so it's never dropped.
@@ -2489,7 +2489,7 @@ writeFileSync(join(GA_DIR, '404.html'), `<!DOCTYPE html>
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="robots" content="noindex,follow"/>
-<title>Page not found | Georgia Spa Directory</title>
+<title>Page not found | UnwindMap</title>
 <meta name="description" content="That page wandered off. Search Georgia spas or head back to the directory."/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/css/home.css?v=${ASSET_VER}"/>

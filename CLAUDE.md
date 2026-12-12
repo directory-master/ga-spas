@@ -17,9 +17,9 @@ features. The footer shows `v<version> · <git short SHA>` (the `BUILD` constant
 
 ## What this is
 
-**GA.Spas** (code name **spas**) — a zero-backend, **SEO-first static directory**
+**UnwindMap** (formerly GA.Spas; code name **spas**) — a zero-backend, **SEO-first static directory**
 of **spas across Georgia** (day spas, med spas, massage — *not* salons/nails),
-on a **freemium model**. Deploys to **`https://ga.spas.artivicolab.com`** via
+on a **freemium model**. Deploys to **`https://unwindmap.com`** (formerly `ga.spas.artivicolab.com`) via
 GitHub Pages (repo `directory-master/ga-spas`). Made by **Artivicolab**.
 
 The product is **the card** — there are no per-spa detail pages. Each card links
@@ -138,11 +138,14 @@ nail directory is ever wanted, re-scrape for it separately.
     sitemap) — join the GSC Pages export on `path` to aggregate CTR per variant.
   - Black-owned pages stay **out of the rotation** (bespoke "support" copy).
   - Don't revert to the old flat "Spas in {City} — Directory" / "Browse …" copy.
-- **Site name is `Georgia Spa Directory`** — must stay identical across `<title>`
-  suffix (`| Georgia Spa Directory`), `og:site_name`, and the home-page `WebSite`
-  + `Organization` schema `name` (with `alternateName: "GA Spas"`). Google derives
-  the SERP site name from these; if they disagree it falls back to the parent
-  domain (`artivicolab.com` → "ArtivicoLab"). Keep them in lockstep.
+- **Site name is `UnwindMap`** (renamed from "Georgia Spa Directory" / "GA.Spas"
+  with the move to `unwindmap.com`) — must stay identical across `<title>`
+  suffix (`| UnwindMap`), `og:site_name`, `apple-mobile-web-app-title`, the PWA
+  manifest `short_name`, and the home-page `WebSite` + `Organization` schema
+  `name` (with `alternateName: "Unwind Map"`). Google derives the SERP site name
+  from these; if they disagree it falls back to the bare domain. Keep them in
+  lockstep. The root `android-icon-*` / `apple-icon-*` / `favicon*` images are a
+  painted "GA.Spas" logo and still need replacing with an UnwindMap one.
 - **Carousel `ItemList` needs a UNIQUE `item.url` per entry** (Google rejects
   duplicates with "identical property values"). Two distinct spas can share a
   website → the builder dedupes by falling back to the per-spa maps link, then an

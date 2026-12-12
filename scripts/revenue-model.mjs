@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// GA.Spas revenue model — a back-of-envelope projection, NOT a forecast.
+// UnwindMap revenue model — a back-of-envelope projection, NOT a forecast.
 //
 // Revenue in this product comes from ONE place: free → paid conversions
 // (Standard $49/mo, Premium $149/mo). Traffic matters only because it drives
@@ -54,7 +54,7 @@ const scenarios = [
   ['Best case (GA leader)',   5000,                  0.070, 0.35],
 ];
 
-console.log(`\nGA.Spas — subscription revenue model`);
+console.log(`\nUnwindMap — subscription revenue model`);
 console.log(`Live catalog today: ${today.toLocaleString('en-US')} listings (all free tier)\n`);
 
 const rows = scenarios.map(([label, listings, paidPct, premShare]) => {

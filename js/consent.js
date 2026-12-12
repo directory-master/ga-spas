@@ -1,4 +1,4 @@
-// GA.Spas cookie-consent banner — pairs with Consent Mode v2 in GA_HEAD.
+// UnwindMap cookie-consent banner — pairs with Consent Mode v2 in GA_HEAD.
 // GA defaults to DENIED in the EEA/UK/CH until the visitor accepts here (GDPR).
 // The choice is stored in localStorage and re-applied on every page load by the
 // inline snippet in the <head>, so it persists across the site. Self-contained
@@ -43,7 +43,7 @@
   bar.setAttribute('role', 'dialog');
   bar.setAttribute('aria-label', 'Cookie consent');
   bar.innerHTML = `
-    <p>We use cookies to measure traffic and improve GA.Spas. You can accept or decline analytics cookies. See our <a href="/privacy/">Privacy Policy</a>.</p>
+    <p>We use cookies to measure traffic and improve UnwindMap. You can accept or decline analytics cookies. See our <a href="/privacy/">Privacy Policy</a>.</p>
     <div class="cc-actions">
       <button type="button" class="cc-btn cc-decline">Decline</button>
       <button type="button" class="cc-btn cc-accept">Accept</button>

@@ -50,7 +50,7 @@ friction on that line before adding anything else. Ordered by impact ÷ effort.
       but their cards now show Call/Email. Given free-for-now, unlock contact on
       free profiles too (or remove the lock).
 - **Static SEO site generator** (`npm run build:pages`) → clean-URL tree at the
-  **repo root** (publish root for `ga.spas.artivicolab.com`; the deploy serves the
+  **repo root** (publish root for `unwindmap.com`; the deploy serves the
   repo root so the home lands on `/`, never `/ga`): state home, a page for **every**
   GA city (Tiers 1–4), city+category, city + statewide Black-owned, statewide
   category, per-spa profiles, blog + sample post, `sitemap.xml`. Pure static HTML

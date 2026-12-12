@@ -1,4 +1,4 @@
-// GA.Spas PWA — reusable on EVERY page. Loaded from the shared <head> (PWA_HEAD
+// UnwindMap PWA — reusable on EVERY page. Loaded from the shared <head> (PWA_HEAD
 // in scripts/generate-pages.mjs), so home, city, category, pricing, blog and
 // roadmap pages all get it. It:
 //   1. registers the service worker (makes the site installable + offline-tolerant)
@@ -59,7 +59,7 @@
   btn.type = 'button';
   btn.id = 'pwa-install';
   btn.className = 'pwa-fab';
-  btn.setAttribute('aria-label', 'Install the GA.Spas app');
+  btn.setAttribute('aria-label', 'Install the UnwindMap app');
   btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg><span class="pwa-fab-label">Install app</span>';
   document.body.appendChild(btn);
 
@@ -92,7 +92,7 @@
       return;
     }
     tip(isIOS
-      ? 'Tap the Share button, then “Add to Home Screen” to keep GA.Spas one tap away.'
+      ? 'Tap the Share button, then “Add to Home Screen” to keep UnwindMap one tap away.'
       : 'Open your browser menu, then choose “Install app” / “Add to Home Screen”.');
   });
 })();

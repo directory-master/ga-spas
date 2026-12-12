@@ -1,6 +1,6 @@
 {
-  "name": "GA.Spas — Georgia Spa Directory",
-  "short_name": "GA.Spas",
+  "name": "UnwindMap — Georgia Spas",
+  "short_name": "UnwindMap",
   "description": "Find day spas, med spas & massage across Georgia. Scan, compare, call.",
   "start_url": "/?source=pwa",
   "scope": "/",

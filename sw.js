@@ -1,4 +1,4 @@
-// GA.Spas service worker — makes the site installable (PWA) and gives the
+// UnwindMap service worker — makes the site installable (PWA) and gives the
 // home-screen app a fast, offline-tolerant shell. Stale-while-revalidate: serve
 // from cache instantly, refresh in the background.
 const CACHE = 'gaspas-v1';

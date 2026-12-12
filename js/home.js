@@ -1,4 +1,4 @@
-// GA Spas home — featured-card interactions + location capture.
+// UnwindMap home — featured-card interactions + location capture.
 import { status, fmtCountdown } from '/js/hours.js';
 
 // Hero background — slow crossfade through the spa photos.

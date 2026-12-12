@@ -74,7 +74,7 @@ export const SPAS = [
     hours: std('9:00-20:00', '9:00-18:00', '10:00-17:00'),
     offer: 'Couples massage package — $199 (reg. $260)',
     perks: [
-      '✦ New client offer: 20% off your first facial — mention GA Spas when booking',
+      '✦ New client offer: 20% off your first facial — mention UnwindMap when booking',
       '✦ Couples massage ritual — $199 (reg. $260) through this month',
       '✦ Free aromatherapy upgrade on any 60-minute massage',
     ],
@@ -151,7 +151,7 @@ export const SPAS = [
     hours: std('8:00-21:00', '9:00-19:00', '10:00-18:00'),
     offer: 'First session: 20% off any 60-min massage',
     perks: [
-      '✦ First session: 20% off any 60-minute massage — mention GA Spas',
+      '✦ First session: 20% off any 60-minute massage — mention UnwindMap',
       '✦ Refer a friend — you both get $15 off your next visit',
       '✦ Free hot-towel + scalp add-on on 90-minute sessions',
     ],
