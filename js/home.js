@@ -149,7 +149,7 @@ document.querySelectorAll('[data-all-grid]').forEach((grid) => {
   const sel = grid.closest('.wrap')?.querySelector('[data-sort]');
   if (!sel) return;
   const num = (c, k) => parseFloat(c.dataset[k]) || 0;
-  const userPt = () => { try { const l = JSON.parse(localStorage.getItem('gaspas:location') || 'null'); if (l && typeof l.lat === 'number') return l; } catch {} return null; };
+  const userPt = () => { try { const l = JSON.parse(localStorage.getItem('unwindmap:location') || 'null'); if (l && typeof l.lat === 'number') return l; } catch {} return null; };
   const distMi = (c, u) => {
     const la = parseFloat(c.dataset.lat), ln = parseFloat(c.dataset.lng);
     if (!u || Number.isNaN(la) || Number.isNaN(ln)) return Infinity;
@@ -174,7 +174,7 @@ document.querySelectorAll('[data-all-grid]').forEach((grid) => {
 });
 
 // Likes — heart any spa; persisted in localStorage, shown on /liked/.
-const LIKES_KEY = 'gaspas:likes';
+const LIKES_KEY = 'unwindmap:likes';
 const getLikes = () => { try { return JSON.parse(localStorage.getItem(LIKES_KEY) || '[]'); } catch { return []; } };
 const setLikes = (a) => { try { localStorage.setItem(LIKES_KEY, JSON.stringify(a)); } catch {} };
 const paintLikeCount = () => { const n = getLikes().length; document.querySelectorAll('.like-count').forEach((el) => { el.textContent = n || ''; el.hidden = !n; }); };
@@ -272,7 +272,7 @@ window.addEventListener('resize', () => { clearTimeout(reflow); reflow = setTime
 // 0) Location: capture the user's area (typed or GPS), persist it, and show how
 // far each featured/standard/premium spa is — staying on the page (no redirect).
 (() => {
-  const LOC_KEY = 'gaspas:location';
+  const LOC_KEY = 'unwindmap:location';
   const form = document.getElementById('home-search');
   const input = document.getElementById('home-q');
   const note = document.getElementById('home-loc-note');
@@ -434,7 +434,7 @@ window.addEventListener('resize', () => { clearTimeout(reflow); reflow = setTime
     nearPanel.querySelector('.loc-near-x').addEventListener('click', () => nearPanel.classList.remove('show'));
     nearPanel.querySelector('.loc-near-clear').addEventListener('click', clearLocation);
     nearPanel.querySelectorAll('.loc-near-city').forEach((a) =>
-      a.addEventListener('click', () => { try { sessionStorage.setItem('gaspas:justlocated', '1'); } catch {} }));
+      a.addEventListener('click', () => { try { sessionStorage.setItem('unwindmap:justlocated', '1'); } catch {} }));
     nearPanel.classList.add('show');
   }
 
@@ -463,8 +463,8 @@ window.addEventListener('resize', () => { clearTimeout(reflow); reflow = setTime
   // Arrived here via the location pin (routed from another page) → auto-sort the
   // city's list nearest-first and scroll to it, so locating lands on a real result.
   try {
-    if (sessionStorage.getItem('gaspas:justlocated')) {
-      sessionStorage.removeItem('gaspas:justlocated');
+    if (sessionStorage.getItem('unwindmap:justlocated')) {
+      sessionStorage.removeItem('unwindmap:justlocated');
       sortNearest(); revealResults();
       show('📍 You’re near here — showing the closest spas first.');
     }
@@ -653,7 +653,7 @@ document.querySelectorAll('.card-tags-wrap').forEach((wrap, idx) => {
       L.push(`Booking link: ${v('booking')}`);
       L.push(`More photos: ${v('photos').replace(/\s*\n\s*/g, ' | ')}`);
     }
-    const subject = `GASpas listing: ${currentName}`;
+    const subject = `UnwindMap listing: ${currentName}`;
     window.location.href = `mailto:${CLAIM_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(L.join('\n'))}`;
     close();
   }

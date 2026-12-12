@@ -305,7 +305,7 @@ function shell({ title, desc, path, jsonLd = '', body, noindex = false }) {
 <body>
   <header class="site-header">
     <div class="container">
-      <div class="brand"><a href="/">GA<span>.Spas</span></a></div>
+      <div class="brand"><a href="/">Unwind<span>Map</span></a></div>
       <nav class="nav">
         <a href="/">Cities</a>
         <a href="/black-owned/">Black-Owned</a>
@@ -319,7 +319,7 @@ ${body}
   <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <div class="brand"><a href="/">GA<span>.Spas</span></a></div>
+        <div class="brand"><a href="/">Unwind<span>Map</span></a></div>
         <p>Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</p>
         <div class="footer-social">
           <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
@@ -777,7 +777,7 @@ ${ldJson}
 <body>
 
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>
@@ -965,7 +965,7 @@ ${showTesti ? `<section class="band testi-band">
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <div class="foot-logo">GA<span>.Spas</span></div>
+        <div class="foot-logo">Unwind<span>Map</span></div>
         <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
@@ -1068,7 +1068,7 @@ ${PWA_HEAD}
 <body>
 
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>
@@ -1128,7 +1128,7 @@ ${PWA_HEAD}
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <div class="foot-logo">GA<span>.Spas</span></div>
+        <div class="foot-logo">Unwind<span>Map</span></div>
         <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
@@ -1222,7 +1222,7 @@ ${PWA_HEAD}
 <body>
 
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>
@@ -1255,7 +1255,7 @@ ${PWA_HEAD}
         <div class="tier-name">Free</div>
         <div class="tier-price">$0<span>/mo</span></div>
         <div class="tier-tag">The ghost listing. Exists, but barely.</div>
-        <a class="tier-cta ghost" href="mailto:artivicolab@gmail.com?subject=GASpas%20List%20My%20Spa%20(Free)">List free →</a>
+        <a class="tier-cta ghost" href="mailto:artivicolab@gmail.com?subject=UnwindMap%20List%20My%20Spa%20(Free)">List free →</a>
         <ul class="tier-feats">
           ${tierFeats(FREE_FEATS)}
         </ul>
@@ -1265,7 +1265,7 @@ ${PWA_HEAD}
         <div class="tier-name">Standard</div>
         <div class="tier-price"><s>$49</s> $9<span>/mo</span></div>
         <div class="tier-tag">A complete, professional card. Looks credible.</div>
-        <a class="tier-cta" href="mailto:artivicolab@gmail.com?subject=GASpas%20Standard%20Listing%20(%249%2Fmo)">Go Standard →</a>
+        <a class="tier-cta" href="mailto:artivicolab@gmail.com?subject=UnwindMap%20Standard%20Listing%20(%249%2Fmo)">Go Standard →</a>
         <ul class="tier-feats">
           ${tierFeats(STD_FEATS)}
         </ul>
@@ -1276,14 +1276,14 @@ ${PWA_HEAD}
         <div class="tier-name">Premium</div>
         <div class="tier-price"><s>$149</s> $20<span>/mo</span></div>
         <div class="tier-tag">The full card. Packed. Stands out immediately.</div>
-        <a class="tier-cta" href="mailto:artivicolab@gmail.com?subject=GASpas%20Premium%20Listing%20(%2420%2Fmo)">Go Premium →</a>
+        <a class="tier-cta" href="mailto:artivicolab@gmail.com?subject=UnwindMap%20Premium%20Listing%20(%2420%2Fmo)">Go Premium →</a>
         <ul class="tier-feats">
           ${tierFeats(PREM_FEATS)}
         </ul>
       </article>
 
     </div>
-    <div class="bo-free">✦ <strong>The Black-owned badge is free on every plan</strong> — even Free. Just message us from your business email and we'll verify and add it. <a href="mailto:artivicolab@gmail.com?subject=GASpas%20Black-owned%20verification">Verify your spa →</a></div>
+    <div class="bo-free">✦ <strong>The Black-owned badge is free on every plan</strong> — even Free. Just message us from your business email and we'll verify and add it. <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20Black-owned%20verification">Verify your spa →</a></div>
     <p class="pricing-note">Three tiers. One card. The difference is visible at a glance — free cards look thin, standard cards look solid, premium cards look like the place you want to book. Questions? <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>.</p>
   </div>
 </section>
@@ -1292,7 +1292,7 @@ ${PWA_HEAD}
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <div class="foot-logo">GA<span>.Spas</span></div>
+        <div class="foot-logo">Unwind<span>Map</span></div>
         <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
@@ -1508,7 +1508,7 @@ ${jsonLd}
 <body>
 
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>
@@ -1594,7 +1594,7 @@ ${(() => { const ai = areaIntro(c.listings, `in ${esc(c.name)} County, GA`, '', 
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <div class="foot-logo">GA<span>.Spas</span></div>
+        <div class="foot-logo">Unwind<span>Map</span></div>
         <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
@@ -1654,7 +1654,7 @@ ${PWA_HEAD}
 <body>
 
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>
@@ -1706,7 +1706,7 @@ ${PWA_HEAD}
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <div class="foot-logo">GA<span>.Spas</span></div>
+        <div class="foot-logo">Unwind<span>Map</span></div>
         <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
@@ -1968,7 +1968,7 @@ ${PWA_HEAD}
 </head>
 <body>
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>
@@ -2011,7 +2011,7 @@ ${PWA_HEAD}
   import { LIKE_INDEX } from '/js/liked-index.js?v=${ASSET_VER}';
   const grid = document.getElementById('liked-grid');
   const empty = document.getElementById('liked-empty');
-  const read = () => { try { return JSON.parse(localStorage.getItem('gaspas:likes') || '[]'); } catch { return []; } };
+  const read = () => { try { return JSON.parse(localStorage.getItem('unwindmap:likes') || '[]'); } catch { return []; } };
   const items = read().map((h) => LIKE_INDEX[h]).filter(Boolean);
   grid.innerHTML = items.map((s) => renderCard(s, { href: s.href, cityName: s.cityName })).join('');
   empty.hidden = items.length > 0;
@@ -2049,7 +2049,7 @@ ${PWA_HEAD}
 </head>
 <body>
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>
@@ -2129,7 +2129,7 @@ ${PWA_HEAD}
 </head>
 <body>
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>
@@ -2215,7 +2215,7 @@ ${PWA_HEAD}
 </head>
 <body>
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>
@@ -2325,7 +2325,7 @@ ${PWA_HEAD}
 <body>
 
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>
@@ -2344,7 +2344,7 @@ ${body}
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <div class="foot-logo">GA<span>.Spas</span></div>
+        <div class="foot-logo">Unwind<span>Map</span></div>
         <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
@@ -2497,7 +2497,7 @@ ${PWA_HEAD}
 </head>
 <body>
 <nav>
-  <a class="logo" href="/">GA<span>.Spas</span></a>
+  <a class="logo" href="/">Unwind<span>Map</span></a>
   <ul class="nav-links">
     <li><a href="/cities/">Cities</a></li>
     <li><a href="/spas-near-me/">Near me</a></li>

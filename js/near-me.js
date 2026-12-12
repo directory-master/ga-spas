@@ -2,7 +2,7 @@
 // visitor's location, then renders the CLOSEST spas (distance-sorted) as real
 // cards from the build's search index, reusing the shared renderer (js/card.js).
 // If location is denied/unavailable, the static city + area links below carry the
-// page (and the SEO). Saves the location (shared 'gaspas:location') so the linked
+// page (and the SEO). Saves the location (shared 'unwindmap:location') so the linked
 // /map/ centers on the visitor too.
 
 const LIMIT = 24;
@@ -31,7 +31,7 @@ export async function run(ver) {
   const say = (msg) => { if (note) { note.textContent = msg; note.hidden = false; } };
 
   const render = (lat, lng) => {
-    try { localStorage.setItem('gaspas:location', JSON.stringify({ lat, lng, label: 'your location', ts: Date.now() })); } catch {}
+    try { localStorage.setItem('unwindmap:location', JSON.stringify({ lat, lng, label: 'your location', ts: Date.now() })); } catch {}
     const near = INDEX.filter((s) => s.lat && s.lng)
       .map((s) => ({ s, mi: miles({ lat, lng }, s) }))
       .sort((a, b) => a.mi - b.mi).slice(0, LIMIT);
@@ -61,7 +61,7 @@ export async function run(ver) {
   btn?.addEventListener('click', locate);
 
   // reuse a known location if we have one; otherwise auto-ask on load
-  let saved = null; try { saved = JSON.parse(localStorage.getItem('gaspas:location') || 'null'); } catch {}
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('unwindmap:location') || 'null'); } catch {}
   if (saved && typeof saved.lat === 'number' && typeof saved.lng === 'number') render(saved.lat, saved.lng);
   else locate();
 }

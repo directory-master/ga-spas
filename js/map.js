@@ -8,7 +8,7 @@
 //     imported from js/data/search-index.js (data-ver carries the cache-buster).
 //
 // Markers are canvas circleMarkers (fast even with ~2k points). The user's
-// location is shared with js/home.js via localStorage 'gaspas:location'.
+// location is shared with js/home.js via localStorage 'unwindmap:location'.
 (function () {
   const el = document.getElementById('spa-map');
   if (!el || !window.L) return;
@@ -27,7 +27,7 @@
 
   // saved location (shared with js/home.js): GPS coords or a ZIP centroid
   function userPoint() {
-    let loc = null; try { loc = JSON.parse(localStorage.getItem('gaspas:location') || 'null'); } catch {}
+    let loc = null; try { loc = JSON.parse(localStorage.getItem('unwindmap:location') || 'null'); } catch {}
     if (!loc) return null;
     if (typeof loc.lat === 'number' && typeof loc.lng === 'number') return { lat: loc.lat, lng: loc.lng };
     const zip = loc.query && loc.query.match(/\b\d{5}\b/);
@@ -164,7 +164,7 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const lat = +pos.coords.latitude.toFixed(5), lng = +pos.coords.longitude.toFixed(5);
-          try { localStorage.setItem('gaspas:location', JSON.stringify({ lat, lng, label: 'your location', ts: Date.now() })); } catch {}
+          try { localStorage.setItem('unwindmap:location', JSON.stringify({ lat, lng, label: 'your location', ts: Date.now() })); } catch {}
           setUser(lat, lng, true);
           btn.textContent = '📍 Location on';
         },
