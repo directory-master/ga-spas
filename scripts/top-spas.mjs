@@ -34,8 +34,12 @@ import { IMPORTED } from '../js/data/spas-imported.js';
 // elsewhere — they are dummy data and must never surface in a stars/reviews
 // ranking. IMPORTED = the real scraped listings, so that's our only pool here.
 const ACTIVE_TYPES = new Set(['Day Spa', 'Med Spa', 'Massage']);
-const rated = IMPORTED
+const ratedAll = IMPORTED
   .filter(s => ACTIVE_TYPES.has(s.type) && s.rating > 0);
+// Statewide rankings are PER STATE (default GA — the home page). The
+// superlative spots stay GA-only; the SC hub uses topOfState(n, ex, 'SC').
+const stOf = (s) => s.state || 'GA';
+const rated = ratedAll.filter(s => stOf(s) === 'GA');
 
 const C = rated.reduce((a, s) => a + s.rating, 0) / rated.length;
 const M = 15;                 // Bayesian prior weight (quality smoothing)
@@ -56,7 +60,7 @@ export const score = (s) => quality(s) * credibility(s);
 
 // Step 1 — champion of each city (only spas clearing the quality bar)
 const bestByCity = {};
-for (const s of rated) {
+for (const s of ratedAll) {
   if (s.rating < MIN_RATING) continue;
   const c = s.city;
   if (!bestByCity[c] || score(s) > score(bestByCity[c])) bestByCity[c] = s;
@@ -67,9 +71,9 @@ for (const s of rated) {
 const exSet = (exclude) => new Set([].concat(exclude).filter(Boolean));
 
 // Step 2 — rank the champions → state Top 10
-export const topOfState = (n = 10, exclude = []) => {
+export const topOfState = (n = 10, exclude = [], st = 'GA') => {
   const ex = exSet(exclude);
-  return Object.values(bestByCity).filter(s => !ex.has(s.id))
+  return Object.values(bestByCity).filter(s => !ex.has(s.id) && stOf(s) === st)
     .sort((a, b) => score(b) - score(a)).slice(0, n);
 };
 

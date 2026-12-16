@@ -135,6 +135,7 @@ export const CITY_COUNTY = {
   'sandy-springs': 'Fulton',
   'sautee-nacoochee': 'White',
   savannah: 'Chatham',
+  kingston: 'Bartow', rincon: 'Effingham', springfield: 'Effingham', 'tybee-island': 'Chatham',
   'sea-island': 'Glynn',
   senoia: 'Coweta',
   sharpsburg: 'Coweta',

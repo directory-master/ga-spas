@@ -105,6 +105,24 @@ if (expiredCount) console.log(`auto-deactivated ${expiredCount} expired paid spo
 
 const ACTIVE = ALL.filter(s => ACTIVE_TYPES.has(s.type));
 
+// Multi-state: GA is the original market (bare slugs /atlanta/); other states
+// carry a state-suffixed city slug (/columbia-sc/, set by import-csv.mjs) and
+// their own hub page. Statewide "Georgia" surfaces (home, Top 10, categories,
+// counties, Black-owned, Atlanta neighborhoods) use GA_ACTIVE only.
+const STATE_INFO = {
+  GA: { abbr: 'GA', name: 'Georgia', hub: '/georgia/', region: 'US-GA' },
+  SC: { abbr: 'SC', name: 'South Carolina', hub: '/south-carolina/', region: 'US-SC' },
+};
+// every listed state, in STATE_INFO order (drives the multi-state home)
+const STATES = Object.keys(STATE_INFO);
+const statesLabel = (sep = ' &amp; ') => STATES.length <= 2
+  ? STATES.map(k => STATE_INFO[k].name).join(sep)
+  : STATES.slice(0, -1).map(k => STATE_INFO[k].name).join(', ') + sep + STATE_INFO[STATES.at(-1)].name;
+// pseudo-state for the multi-state home: no geo.region, all cities
+STATE_INFO.ALL = { abbr: '', name: statesLabel(), hub: '/', region: '' };
+const stOf = (s) => (s && s.state) || 'GA';
+const GA_ACTIVE = ACTIVE.filter(s => stOf(s) === 'GA');
+
 // Three superlative "spots" shown above the Top 10 — judged on raw review count
 // (gated to 4★+ in top-spas.mjs). Dedupe internally so the perfect-5.0 spot and
 // hidden gem never repeat the overall most-reviewed spa.
@@ -146,7 +164,7 @@ const spaUrl = (spa) => `/spas/${spaSlug(spa)}/`;
 // Cards are business cards — no per-spa landing page. The card name links OUT to
 // the spa's own website, or a Google Maps search if it has none.
 const spaLink = (spa) => spa.website
-  || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spa.name}, ${spa.address || spa.cityName || spa.city || 'GA'}`)}`;
+  || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${spa.name}, ${spa.address || spa.cityName || spa.city || stOf(spa)}`)}`;
 
 const TIER_ORDER = { premium: 0, standard: 1, free: 2 };
 // tier first, then highest-rated, then most-reviewed (null ratings sort last)
@@ -225,8 +243,18 @@ const copyWarnings = [];      // descriptions over the snippet budget
 // visible, competing element. The DESCRIPTION is an independent hash of the path,
 // so title and description don't confound and you can read each lever separately.
 // key = canonical path (unique, stable); titleInd title-case, descInd lower-case.
+// STICKY: a page keeps the title variant it was first given (read back from the
+// last data/copy-variants.json). The geo-rank formula only assigns NEW pages —
+// otherwise every newly imported town shifts the rank of every city after it
+// and silently reshuffles (resets) the running CTR experiment.
+const PRIOR_T = (() => {
+  try {
+    return new Map(JSON.parse(readFileSync(join(ROOT, 'data', 'copy-variants.json'), 'utf8')).map(v => [v.path, v.t]));
+  } catch { return new Map(); }
+})();
 function titleDesc(key, titleInd, place, descInd, slot) {
-  const t = (3 * slot % TITLE_VARIANTS.length + TITLE_VARIANTS.length) % TITLE_VARIANTS.length;
+  const t = PRIOR_T.has(key) ? PRIOR_T.get(key)
+    : (3 * slot % TITLE_VARIANTS.length + TITLE_VARIANTS.length) % TITLE_VARIANTS.length;
   const d = fnv1a(key + ':d') % DESC_VARIANTS.length;
   const title = TITLE_VARIANTS[t](titleInd, place) + SITE_SUFFIX;
   const desc = DESC_VARIANTS[d](descInd, place);
@@ -320,7 +348,7 @@ ${body}
     <div class="container footer-grid">
       <div class="footer-brand">
         <div class="brand"><a href="/">Unwind<span>Map</span></a></div>
-        <p>Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</p>
+        <p>The spa &amp; wellness directory for Georgia &amp; South Carolina — day spas, med spas, and massage, compiled from public business listings and refreshed regularly.</p>
         <div class="footer-social">
           <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
           <a href="https://facebook.com/" target="_blank" rel="noopener">Facebook</a>
@@ -333,7 +361,9 @@ ${body}
         <a href="/category/med-spas/">Med spas in GA</a>
         <a href="/category/day-spas/">Day spas near me</a>
         <a href="/counties/">Spas by county</a>
-        <a href="/cities/">All Georgia cities</a>
+        <a href="/cities/">All cities</a>
+        <a href="/georgia/">Georgia spas</a>
+        <a href="/south-carolina/">South Carolina spas</a>
       </div>
       <div class="footer-col">
         <h4>For spa owners</h4>
@@ -367,7 +397,7 @@ ${body}
 // the repo root or any source dir.
 rmSync(join(ROOT, 'ga'), { recursive: true, force: true }); // retire the old /ga subfolder output
 for (const f of ['city.html', 'listing.html', 'js/app.js']) rmSync(join(ROOT, f), { force: true });
-const GENERATED_ROOTS = new Set(['spas', 'cities', 'category', 'black-owned', 'county', 'counties']);
+const GENERATED_ROOTS = new Set(['georgia', 'south-carolina', 'spas', 'cities', 'category', 'black-owned', 'county', 'counties']);
 for (const e of GA_CITIES) GENERATED_ROOTS.add(e.slug);
 for (const s of ACTIVE) if (s.city) GENERATED_ROOTS.add(s.city);
 for (const d of GENERATED_ROOTS) rmSync(join(ROOT, d), { recursive: true, force: true });
@@ -381,10 +411,11 @@ for (const s of ACTIVE) {
   cityReg.set(s.city, cityNameOf(s));
 }
 const live = [...cityReg]
-  .map(([slug, name]) => ({ slug, name, listings: byRank(ACTIVE.filter(s => s.city === slug)) }))
+  .map(([slug, name]) => { const listings = byRank(ACTIVE.filter(s => s.city === slug)); return { slug, name, listings, st: stOf(listings[0]) }; })
   .filter(p => p.listings.length >= MIN_LISTINGS)
   .sort((a, b) => b.listings.length - a.listings.length);
 const liveSlugs = new Set(live.map(p => p.slug));
+const liveGA = live.filter(p => p.st === 'GA');
 const liveLinks = live.slice(0, 12).map(p => `<a href="/${p.slug}/">${esc(p.name)}</a>`).join(' · ');
 
 // City centroids (avg of each city's spa coords) → nearest other live cities,
@@ -418,7 +449,10 @@ const nearestCities = (slug, n = 3) => {
 // local SERP with identical copy and the experiment would teach us nothing.
 // Cities without coords sort last, by name (still deterministic).
 const cityGeoRank = {};
+// GA ranks first, other states after, so adding a state never reshuffles the
+// title variants already running on GA pages.
 [...live].sort((a, b) => {
+  if ((a.st === 'GA') !== (b.st === 'GA')) return a.st === 'GA' ? -1 : 1;
   const ca = cityCentroid[a.slug], cb = cityCentroid[b.slug];
   if (!ca && !cb) return a.name.localeCompare(b.name);
   if (!ca) return 1;
@@ -466,6 +500,7 @@ const searchIndex = byRank(ACTIVE.filter(s => !s.example)).map(s => ({
   ...(s.website ? { website: s.website } : {}),
   ...(s.address ? { address: s.address } : {}),
   ...(s.zip ? { zip: s.zip } : {}),
+  ...(stOf(s) !== 'GA' ? { state: stOf(s) } : {}),
   ...(s.blackOwned ? { blackOwned: true } : {}),
 }));
 writeFileSync(join(ROOT, 'js', 'data', 'search-index.js'),
@@ -477,7 +512,7 @@ footerCities = live.slice(0, 6).map(p => `<a href="/${p.slug}/">${esc(p.name)}</
 // AND the /county/ + /counties/ hub pages below reuse the same array.
 const countyReg = new Map();      // county name -> { name, slug, cities: [live entry] }
 const unmappedCounties = new Set();
-for (const p of live) {
+for (const p of liveGA) {
   const cn = CITY_COUNTY[p.slug];
   if (!cn) { unmappedCounties.add(p.slug); continue; }
   const c = countyReg.get(cn) || { name: cn, slug: countySlug(cn), cities: [] };
@@ -521,10 +556,11 @@ function homeStylePage({ relPath, canonical, pool, title, desc, heroEyebrow, her
   showCounties = false, countiesEyebrow = 'By county', countiesH2 = 'Browse by county',
   topSpas = [], topSpots = [], topEyebrow = '', topH2 = '', spotsEyebrow = 'Standouts', spotsH2 = 'Georgia highlights', fillCity = '', noindex = false, geoPoint = null, mapRadius = 0,
   mapEmbed = null, mapMarker = '', mapH2 = '', intro = '',
-  nearbySpas = [], nearbyEyebrow = '', nearbyH2 = '' }) {
+  nearbySpas = [], nearbyEyebrow = '', nearbyH2 = '', st = 'GA', statesHtml = '' }) {
   if (noindex) noindexed.add(canonical);
-  const boCount = ACTIVE.filter(s => s.blackOwned).length;
-  const fmtNbhd = (spa) => esc([spa.neighborhood, cityNameOf(spa) + ', GA', spa.price].filter(Boolean).join(' · '));
+  const SI = STATE_INFO[st];
+  const boCount = GA_ACTIVE.filter(s => s.blackOwned).length;
+  const fmtNbhd = (spa) => esc([spa.neighborhood, cityNameOf(spa) + ', ' + stOf(spa), spa.price].filter(Boolean).join(' · '));
 
   // One shared renderer (js/card.js) → free / standard / premium. Runs here at
   // BUILD time so the body is static HTML (indexable), edited in exactly one place.
@@ -656,7 +692,7 @@ function homeStylePage({ relPath, canonical, pool, title, desc, heroEyebrow, her
   // Browse-by-city — scoped to all spas or Black-owned only (links to per-city BO page)
   const cityList = cityScope === 'black-owned'
     ? live.map(p => ({ slug: p.slug, name: p.name, listings: p.listings.filter(s => s.blackOwned) })).filter(p => p.listings.length)
-    : live;
+    : live.filter(p => st === 'ALL' || p.st === st);
   const cityHref = (slug) => cityScope === 'black-owned' ? `/${slug}/black-owned/` : `/${slug}/`;
   const cityNoun = cityScope === 'black-owned' ? 'Black-owned' : 'spas';
   const cityCards = cityList.slice(0, 6).map((p, i) => {
@@ -687,7 +723,7 @@ function homeStylePage({ relPath, canonical, pool, title, desc, heroEyebrow, her
   const business = (s) => {
     const b = { '@type': bizType(s.type), name: s.name };
     const street = streetOf(s.address);
-    if (street || s.zip) b.address = { '@type': 'PostalAddress', streetAddress: street, addressLocality: cityNameOf(s), addressRegion: 'GA', postalCode: s.zip || undefined };
+    if (street || s.zip) b.address = { '@type': 'PostalAddress', streetAddress: street, addressLocality: cityNameOf(s), addressRegion: stOf(s), postalCode: s.zip || undefined };
     const tel = teleOf(s.phone); if (tel) b.telephone = tel;
     if (s.lat && s.lng) b.geo = { '@type': 'GeoCoordinates', latitude: s.lat, longitude: s.lng };
     if (s.rating && s.reviews > 0) b.aggregateRating = { '@type': 'AggregateRating', ratingValue: s.rating, reviewCount: s.reviews };
@@ -695,10 +731,10 @@ function homeStylePage({ relPath, canonical, pool, title, desc, heroEyebrow, her
     return b;
   };
   const graph = [];
-  if (spotPlace && spotPlace !== 'Georgia') graph.push({
+  if (spotPlace && spotPlace !== SI.name) graph.push({
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Georgia Spas', item: BASE_URL + '/' },
+      { '@type': 'ListItem', position: 1, name: `${SI.name} Spas`, item: BASE_URL + SI.hub },
       { '@type': 'ListItem', position: 2, name: spotPlace, item: BASE_URL + canonical },
     ],
   });
@@ -712,7 +748,7 @@ function homeStylePage({ relPath, canonical, pool, title, desc, heroEyebrow, her
       itemListElement: realSpas.map((s, i) => {
         const b = business(s);
         if (usedUrls.has(b.url)) {
-          const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address || cityNameOf(s) || s.city || 'GA'}`)}`;
+          const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.name}, ${s.address || cityNameOf(s) || s.city || stOf(s)}`)}`;
           b.url = usedUrls.has(maps) ? `${maps}&spa=${encodeURIComponent(s.id || i)}` : maps;
         }
         usedUrls.add(b.url);
@@ -721,12 +757,12 @@ function homeStylePage({ relPath, canonical, pool, title, desc, heroEyebrow, her
     });
   }
   // WebPage + areaServed so Google knows the geographic area this page covers
-  if (fillCity && spotPlace && spotPlace !== 'Georgia') graph.push({
+  if (fillCity && spotPlace && spotPlace !== SI.name) graph.push({
     '@type': 'WebPage',
     name: title,
     url: BASE_URL + canonical,
-    areaServed: { '@type': 'City', name: spotPlace, containedInPlace: { '@type': 'State', name: 'Georgia' } },
-    about: { '@type': 'ItemList', name: `Spas in ${spotPlace}, Georgia`, numberOfItems: realSpas.length },
+    areaServed: { '@type': 'City', name: spotPlace, containedInPlace: { '@type': 'State', name: SI.name } },
+    about: { '@type': 'ItemList', name: `Spas in ${spotPlace}, ${SI.name}`, numberOfItems: realSpas.length },
   });
   // Home only: WebSite (→ Google sitelinks search box, wired to /search/) +
   // Organization brand entity. These are what make the homepage SERP result rich.
@@ -737,7 +773,7 @@ function homeStylePage({ relPath, canonical, pool, title, desc, heroEyebrow, her
     });
     graph.push({
       '@type': 'Organization', name: 'UnwindMap', alternateName: 'Unwind Map', url: BASE_URL + '/', logo: `${BASE_URL}/images/og-cover.jpg`,
-      description: `A directory of ${ACTIVE.length} day spas, med spas, and massage studios across Georgia.`,
+      description: `A directory of ${ACTIVE.length} day spas, med spas, and massage studios across Georgia and South Carolina.`,
     });
   }
   const ldJson = graph.length
@@ -749,13 +785,13 @@ function homeStylePage({ relPath, canonical, pool, title, desc, heroEyebrow, her
 <meta property="og:image" content="${BASE_URL}/images/og-cover.jpg"/>
 <meta property="og:image:width" content="1731"/>
 <meta property="og:image:height" content="909"/>
-<meta property="og:image:alt" content="UnwindMap — find your perfect spa in Georgia"/>
+<meta property="og:image:alt" content="UnwindMap — find your perfect spa in Georgia &amp; South Carolina"/>
 <meta property="og:site_name" content="UnwindMap"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:image" content="${BASE_URL}/images/og-cover.jpg"/>`;
   const geoC = geoPoint || (fillCity && cityCentroid[fillCity]);
-  const geoMeta = `<meta name="geo.region" content="US-GA"/>
-<meta name="geo.placename" content="${esc((spotPlace && spotPlace !== 'Georgia') ? spotPlace + ', Georgia' : 'Georgia')}"/>${geoC ? `\n<meta name="geo.position" content="${geoC.lat.toFixed(4)};${geoC.lng.toFixed(4)}"/>\n<meta name="ICBM" content="${geoC.lat.toFixed(4)}, ${geoC.lng.toFixed(4)}"/>` : ''}`;
+  const geoMeta = st === 'ALL' ? '' : `<meta name="geo.region" content="${SI.region}"/>
+<meta name="geo.placename" content="${esc((spotPlace && spotPlace !== SI.name) ? spotPlace + ', ' + SI.name : SI.name)}"/>${geoC ? `\n<meta name="geo.position" content="${geoC.lat.toFixed(4)};${geoC.lng.toFixed(4)}"/>\n<meta name="ICBM" content="${geoC.lat.toFixed(4)}, ${geoC.lng.toFixed(4)}"/>` : ''}`;
 
   write(relPath, `<!DOCTYPE html>
 <html lang="en">
@@ -823,6 +859,7 @@ ${intro ? `<section class="band intro-band">
     <p class="area-intro">${intro}</p>
   </div>
 </section>` : ''}
+${statesHtml}
 
 ${premiumCards ? `<section class="band band--dots">
   <div class="wrap">
@@ -966,7 +1003,7 @@ ${showTesti ? `<section class="band testi-band">
     <div class="foot-top">
       <div>
         <div class="foot-logo">Unwind<span>Map</span></div>
-        <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
+        <div class="foot-tag">The spa &amp; wellness directory for Georgia &amp; South Carolina — day spas, med spas, and massage, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
         <div class="foot-col-h">Explore</div>
@@ -976,7 +1013,9 @@ ${showTesti ? `<section class="band testi-band">
         <a href="/category/med-spas/">Med spas in GA</a>
         <a href="/areas/">Spas by area &amp; zip</a>
         <a href="/counties/">Spas by county</a>
-        <a href="/cities/">All Georgia cities</a>
+        <a href="/cities/">All cities</a>
+        <a href="/georgia/">Georgia spas</a>
+        <a href="/south-carolina/">South Carolina spas</a>
       </div>
       <div class="foot-col">
         <div class="foot-col-h">For owners</div>
@@ -1008,25 +1047,90 @@ ${showTesti ? `<section class="band testi-band">
 `);
 }
 
-// Georgia home
+// Multi-state HOME (/) — built from STATE_INFO, so a newly added state shows up
+// here automatically: one card per state → its hub, a cross-state Top 10, and
+// cities from every state. Each state's full "home" lives at its hub
+// (/georgia/, /south-carolina/, …).
+{
+  const per = STATES.map(k => {
+    const pool = ACTIVE.filter(s => stOf(s) === k && !s.example);
+    const cities = live.filter(p => p.st === k);
+    return { k, ...STATE_INFO[k], count: pool.length, cities };
+  }).filter(x => x.count);
+  const stateCards = per.map((x, i) => {
+    const top = x.cities.slice(0, 3).map(p => p.name).join(', ');
+    return `<a class="city${i === 0 ? ' hero-city' : ''}" href="${x.hub}"><div class="city-name">${esc(x.name)}</div><div class="city-sub">${esc(top)} + more</div><div class="city-count">${x.count.toLocaleString()} spas · ${x.cities.length} cities →</div></a>`;
+  }).join('\n      ');
+  const statesHtml = `<section class="band">
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow">Choose your state</div><h2 class="serif">Spas by state</h2></div>
+      <a class="sec-link" href="/cities/">All ${live.length} cities →</a></div>
+    <div class="cities-grid">
+      ${stateCards}
+    </div>
+  </div>
+</section>`;
+  const TOP10_ALL = STATES.flatMap(k => topOfState(10, [], k))
+    .sort((a, b) => score(b) - score(a)).slice(0, 10);
+  const total = ACTIVE.filter(s => !s.example).length;
+  const names = statesLabel();
+  homeStylePage({
+    relPath: '', canonical: '/', pool: ACTIVE, activePill: 'all', st: 'ALL', spotPlace: STATE_INFO.ALL.name,
+    title: `Best Spas in ${names} — Top Rated (${YEAR}) | UnwindMap`,
+    desc: `${total.toLocaleString()} day spas, med spas &amp; massage studios across ${names} — compare ratings &amp; reviews, find spas near you, and book direct.`,
+    heroEyebrow: 'Your spa &amp; wellness directory',
+    heroH1: 'Find your <em>perfect</em><br>spa, wherever you are',
+    heroSub: `Every day spa, med spa, and massage studio we've mapped across ${names} — gathered in one calm place. Pick your state, compare ratings, find what's near you, and reach them directly.`,
+    heroProof: `<strong>${total.toLocaleString()} spas</strong> across <strong>${live.length} cities</strong> in ${per.map(x => `<a href="${x.hub}">${esc(x.name)}</a>`).join(' &amp; ')}`,
+    featEyebrow: 'Hand-picked', featH2: 'Our favorite spas', showBoBand: true, showCities: true,
+    citiesEyebrow: 'Popular', citiesH2: 'Top cities',
+    statesHtml,
+    topSpas: TOP10_ALL, topEyebrow: 'Ranked by stars &amp; reviews', topH2: 'Top 10 spas across every state',
+    mapEmbed: TOP10_ALL.map((s, i) => ({ ...s, rank: i + 1 })), mapMarker: 'star', mapH2: 'The top 10, mapped',
+    intro: areaIntro(ACTIVE, `in ${names}`, '', CLOSE_STATEWIDE),
+  });
+}
+
+// Georgia hub (/georgia/) — the original Georgia home, unchanged in content
 homeStylePage({
-  relPath: '', canonical: '/', pool: ACTIVE, activePill: 'all',
+  relPath: 'georgia', canonical: '/georgia/', pool: GA_ACTIVE, activePill: 'all',
   title: 'Best Spas in Atlanta &amp; Georgia | UnwindMap',
-  desc: `${ACTIVE.length} day spas, med spas & massage studios across Atlanta & ${live.length} Georgia cities — compare ratings & reviews, find Black-owned spas, and book direct.`,
+  desc: `${GA_ACTIVE.length} day spas, med spas & massage studios across Atlanta & ${liveGA.length} Georgia cities — compare ratings & reviews, find Black-owned spas, and book direct.`,
   heroEyebrow: "Georgia's spa &amp; wellness directory",
   heroH1: 'Find your <em>perfect</em><br>spa in Georgia',
   heroSub: "Every day spa, med spa, and massage studio across Georgia — including Black-owned wellness businesses — gathered in one calm place. Compare ratings, find what's near you, and reach them direct.",
-  heroProof: `<strong>${ACTIVE.length} spas</strong> across <strong>${live.length} Georgia cities</strong> — updated weekly`,
+  heroProof: `<strong>${GA_ACTIVE.length} spas</strong> across <strong>${liveGA.length} Georgia cities</strong> — updated weekly · <a href="/">all states →</a>`,
   featEyebrow: 'Hand-picked', featH2: "Georgia's best spas", showBoBand: true, showCities: true,
   showCounties: true, countiesEyebrow: 'By county', countiesH2: 'Browse spas by county',
   topSpas: TOP10, topSpots: TOP_SPOTS, topEyebrow: 'Ranked by stars &amp; reviews', topH2: "Georgia's top 10 spas",
   mapEmbed: TOP10.map((s, i) => ({ ...s, rank: i + 1 })), mapMarker: 'star', mapH2: "Georgia's top 10, mapped",
-  intro: areaIntro(ACTIVE, 'in Georgia', '', CLOSE_STATEWIDE),
+  intro: areaIntro(GA_ACTIVE, 'in Georgia', '', CLOSE_STATEWIDE),
 });
+
+// South Carolina hub — the state's "home": its cities, Top 10, and full list.
+{
+  const SC_ACTIVE = ACTIVE.filter(s => stOf(s) === 'SC');
+  const liveSC = live.filter(p => p.st === 'SC');
+  const TOP10_SC = topOfState(10, [], 'SC');
+  if (SC_ACTIVE.length) homeStylePage({
+    relPath: 'south-carolina', canonical: '/south-carolina/', pool: SC_ACTIVE, activePill: 'all', st: 'SC',
+    title: `Best Spas in South Carolina — Top Rated (${YEAR}) | UnwindMap`,
+    desc: `${SC_ACTIVE.length} day spas, med spas &amp; massage studios across ${liveSC.length} South Carolina cities — Columbia, Myrtle Beach &amp; more. Compare ratings &amp; reviews.`,
+    heroEyebrow: "South Carolina's spa &amp; wellness directory",
+    heroH1: 'Find your <em>perfect</em><br>spa in South Carolina',
+    heroSub: 'Every day spa, med spa, and massage studio we have mapped across South Carolina — from Columbia and Myrtle Beach to Aiken, Florence, and Greenville. Compare ratings, find what is near you, and reach them directly.',
+    heroProof: `<strong>${SC_ACTIVE.length} spas</strong> across <strong>${liveSC.length} South Carolina cities</strong> — <a href="/">all states →</a>`,
+    featEyebrow: 'Hand-picked', featH2: "South Carolina's best spas", showBoBand: false, showCities: true, showTesti: false,
+    citiesEyebrow: 'Explore', citiesH2: 'Browse South Carolina by city', spotPlace: 'South Carolina',
+    topSpas: TOP10_SC, topEyebrow: 'Ranked by stars &amp; reviews', topH2: "South Carolina's top 10 spas",
+    mapEmbed: TOP10_SC.map((s, i) => ({ ...s, rank: i + 1 })), mapMarker: 'star', mapH2: "South Carolina's top 10, mapped",
+    intro: areaIntro(SC_ACTIVE, 'in South Carolina', '', CLOSE_STATEWIDE),
+  });
+}
 
 // Black-Owned — the home page, filtered to Black-owned spas
 {
-  const boSpas = ACTIVE.filter(s => s.blackOwned);
+  const boSpas = GA_ACTIVE.filter(s => s.blackOwned);
   homeStylePage({
     relPath: 'black-owned', canonical: '/black-owned/', pool: boSpas, activePill: 'bo',
     title: 'Black-Owned Spas in Atlanta &amp; Georgia | UnwindMap',
@@ -1058,8 +1162,8 @@ write('cities', `<!DOCTYPE html>
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta http-equiv="Cache-Control" content="no-cache">
-<title>All Georgia spa cities | UnwindMap</title>
-<meta name="description" content="Browse spas in all ${live.length} Georgia cities — day spas, med spas, and massage from Atlanta to Savannah."/>
+<title>All spa cities — Georgia &amp; South Carolina | UnwindMap</title>
+<meta name="description" content="Browse spas in all ${live.length} cities we cover across Georgia &amp; South Carolina — day spas, med spas, and massage from Atlanta to Myrtle Beach."/>
 <link rel="canonical" href="${BASE_URL}/cities/"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/css/home.css?v=${ASSET_VER}"/>
@@ -1088,8 +1192,8 @@ ${PWA_HEAD}
   </div>
   <div class="wrap hero-inner">
     <div class="eyebrow">Every city we cover</div>
-    <h1><em>All</em> Georgia<br>spa cities</h1>
-    <p class="hero-sub">From Atlanta to Savannah — browse day spas, med spas, and massage studios in every Georgia city we've mapped.</p>
+    <h1><em>All</em> spa<br>cities</h1>
+    <p class="hero-sub">From Atlanta to Savannah to Myrtle Beach — browse day spas, med spas, and massage studios in every Georgia &amp; South Carolina city we've mapped.</p>
     <p class="hero-proof"><strong>${ACTIVE.length} spas</strong> across <strong>${live.length} cities</strong></p>
     <form class="search" id="home-search" action="/search/" method="get" autocomplete="off">
       <div class="search-box">
@@ -1119,7 +1223,17 @@ ${PWA_HEAD}
       <a class="sec-link" href="/">← Back home</a>
     </div>
     <div class="cities-grid">
-      ${live.map(cityIndexCard).join('\n      ')}
+      ${liveGA.map(cityIndexCard).join('\n      ')}
+    </div>
+    <div class="sec-head" id="south-carolina" style="margin-top:48px">
+      <div>
+        <div class="eyebrow">Now expanding</div>
+        <h2 class="serif">Every South Carolina spa city</h2>
+      </div>
+      <a class="sec-link" href="/south-carolina/">South Carolina hub →</a>
+    </div>
+    <div class="cities-grid">
+      ${live.filter(p => p.st === 'SC').map(cityIndexCard).join('\n      ')}
     </div>
   </div>
 </section>
@@ -1129,7 +1243,7 @@ ${PWA_HEAD}
     <div class="foot-top">
       <div>
         <div class="foot-logo">Unwind<span>Map</span></div>
-        <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
+        <div class="foot-tag">The spa &amp; wellness directory for Georgia &amp; South Carolina — day spas, med spas, and massage, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
         <div class="foot-col-h">Explore</div>
@@ -1139,7 +1253,9 @@ ${PWA_HEAD}
         <a href="/category/med-spas/">Med spas in GA</a>
         <a href="/areas/">Spas by area &amp; zip</a>
         <a href="/counties/">Spas by county</a>
-        <a href="/cities/">All Georgia cities</a>
+        <a href="/cities/">All cities</a>
+        <a href="/georgia/">Georgia spas</a>
+        <a href="/south-carolina/">South Carolina spas</a>
       </div>
       <div class="foot-col">
         <div class="foot-col-h">For owners</div>
@@ -1243,7 +1359,7 @@ ${PWA_HEAD}
     <div class="eyebrow">For spa owners</div>
     <h1><em>Simple</em> pricing.<br>The card is the product.</h1>
     <p class="hero-sub">No profile pages, no dashboards, no clicking through. Visitors scan, compare, and call — your card does the selling. Pay only for how much of it you want to show.</p>
-    <p class="hero-proof"><strong>${ACTIVE.length.toLocaleString()} spas</strong> already listed across Georgia</p>
+    <p class="hero-proof"><strong>${ACTIVE.length.toLocaleString()} spas</strong> already listed across Georgia &amp; South Carolina</p>
   </div>
 </header>
 
@@ -1293,7 +1409,7 @@ ${PWA_HEAD}
     <div class="foot-top">
       <div>
         <div class="foot-logo">Unwind<span>Map</span></div>
-        <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
+        <div class="foot-tag">The spa &amp; wellness directory for Georgia &amp; South Carolina — day spas, med spas, and massage, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
         <div class="foot-col-h">Explore</div>
@@ -1303,7 +1419,9 @@ ${PWA_HEAD}
         <a href="/category/med-spas/">Med spas in GA</a>
         <a href="/areas/">Spas by area &amp; zip</a>
         <a href="/counties/">Spas by county</a>
-        <a href="/cities/">All Georgia cities</a>
+        <a href="/cities/">All cities</a>
+        <a href="/georgia/">Georgia spas</a>
+        <a href="/south-carolina/">South Carolina spas</a>
       </div>
       <div class="foot-col">
         <div class="foot-col-h">For owners</div>
@@ -1344,45 +1462,46 @@ write('category/hair-salons', shell({
 }));
 noindexed.add('/category/hair-salons/');
 
-for (const { slug, name, listings } of live) {
+for (const { slug, name, listings, st } of live) {
   counts.cities++;
+  const SN = STATE_INFO[st].name, SA = st;
   const thin = listings.length < THIN_CITY;     // too few own listings to index
   if (thin) counts.thinCity = (counts.thinCity || 0) + 1;
   const nearby = (nearbyByCity[slug] || []).slice(0, 12);  // orphans from thin towns nearby
   const rank = cityGeoRank[slug] || 0;
-  const cv = titleDesc(`/${slug}/`, 'Spas', `${name}, GA`, 'day spas, med spas & massage studios', rank);
+  const cv = titleDesc(`/${slug}/`, 'Spas', `${name}, ${SA}`, 'day spas, med spas & massage studios', rank);
   homeStylePage({
     relPath: slug, canonical: `/${slug}/`, pool: listings, activePill: 'all', noindex: thin,
     title: cv.title,
     desc: cv.desc,
-    heroEyebrow: `Spa directory · ${name}, Georgia`,
+    heroEyebrow: `Spa directory · ${name}, ${SN}`, st,
     heroH1: `<em>Spas</em><br>in ${name}`,
-    heroSub: `Every day spa, med spa, and massage studio in ${name}, Georgia — with ratings, hours, and directions.`,
-    heroProof: `<strong>${listings.length} ${listings.length === 1 ? 'spa' : 'spas'}</strong> listed in ${name}, Georgia`,
+    heroSub: `Every day spa, med spa, and massage studio in ${name}, ${SN} — with ratings, hours, and directions.`,
+    heroProof: `<strong>${listings.length} ${listings.length === 1 ? 'spa' : 'spas'}</strong> listed in ${name}, ${SN}`,
     featEyebrow: 'Spotlight', featH2: `Featured in ${name}`, spotPlace: name, fillCity: slug,
     showBoBand: false, showCities: true, showTesti: false,
     showAll: true, allEyebrow: 'The full list', allH2: `All spas in ${name}`,
-    cityScope: 'all', citiesEyebrow: 'Explore', citiesH2: 'Other Georgia cities',
-    intro: areaIntro(listings, `in ${name}, Georgia`),
+    cityScope: 'all', citiesEyebrow: 'Explore', citiesH2: `Other ${SN} cities`,
+    intro: areaIntro(listings, `in ${name}, ${SN}`),
     nearbySpas: nearby, nearbyEyebrow: 'Worth the short drive', nearbyH2: `Spas near ${name}`,
   });
 
   for (const type of [...new Set(listings.map(s => s.type))]) {
     const list = listings.filter(s => s.type === type);
     counts.category++;
-    const cvt = titleDesc(`/${slug}/${catSlug(type)}/`, cap(catLabel(type)), `${name}, GA`, catLabel(type), rank + (KIND_SLOT[type] || 0));
+    const cvt = titleDesc(`/${slug}/${catSlug(type)}/`, cap(catLabel(type)), `${name}, ${SA}`, catLabel(type), rank + (KIND_SLOT[type] || 0));
     homeStylePage({
       relPath: `${slug}/${catSlug(type)}`, canonical: `/${slug}/${catSlug(type)}/`, pool: list, activePill: 'all', noindex: thin,
       title: cvt.title,
       desc: cvt.desc,
-      heroEyebrow: `${cap(catLabel(type))} · ${name}, Georgia`,
+      heroEyebrow: `${cap(catLabel(type))} · ${name}, ${SN}`, st,
       heroH1: `<em>${cap(catLabel(type))}</em><br>in ${name}`,
-      heroSub: `Every ${catLabel(type)} listing in ${name}, Georgia — with ratings, hours, and directions.`,
+      heroSub: `Every ${catLabel(type)} listing in ${name}, ${SN} — with ratings, hours, and directions.`,
       heroProof: `<strong>${list.length}</strong> ${catLabel(type)} listed in ${name}`,
       featEyebrow: 'Spotlight', featH2: `Featured ${catLabel(type)}`, spotPlace: name,
       showBoBand: false, showCities: false, showTesti: false,
       showAll: true, allEyebrow: 'The full list', allH2: `All ${catLabel(type)} in ${name}`,
-      intro: areaIntro(list, `in ${name}, GA`),
+      intro: areaIntro(list, `in ${name}, ${SA}`),
     });
   }
 
@@ -1391,16 +1510,16 @@ for (const { slug, name, listings } of live) {
     counts.cityBO++;
     homeStylePage({
       relPath: `${slug}/black-owned`, canonical: `/${slug}/black-owned/`, pool: cityBO, activePill: 'bo', noindex: thin,
-      title: `Best Black-Owned Spas in ${name}, GA — Top Rated (${YEAR}) | UnwindMap`,
-      desc: `Discover & support the best Black-owned day spas, med spas & massage studios in ${name}, GA — verified ratings, hours & directions to book.`,
-      heroEyebrow: 'Community first',
+      title: `Best Black-Owned Spas in ${name}, ${SA} — Top Rated (${YEAR}) | UnwindMap`,
+      desc: `Discover & support the best Black-owned day spas, med spas & massage studios in ${name}, ${SA} — verified ratings, hours & directions to book.`,
+      heroEyebrow: 'Community first', st,
       heroH1: `<em>Black-owned</em> spas<br>in ${name}`,
       heroSub: `Support Black-owned day spas, med spas, and massage studios in ${name} — verified and featured.`,
       heroProof: `<strong>${cityBO.length} Black-owned ${cityBO.length === 1 ? 'spa' : 'spas'}</strong> in ${name}`,
       featEyebrow: 'Hand-picked', featH2: `Featured Black-owned in ${name}`, spotPlace: `${name} Black-owned`,
       showBoBand: false, showCities: false, showTesti: false,
       showAll: true, allEyebrow: 'The full list', allH2: `All Black-owned spas in ${name}`,
-      intro: areaIntro(cityBO, `in ${name}, GA`),
+      intro: areaIntro(cityBO, `in ${name}, ${SA}`),
     });
   }
 }
@@ -1595,13 +1714,15 @@ ${(() => { const ai = areaIntro(c.listings, `in ${esc(c.name)} County, GA`, '', 
     <div class="foot-top">
       <div>
         <div class="foot-logo">Unwind<span>Map</span></div>
-        <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
+        <div class="foot-tag">The spa &amp; wellness directory for Georgia &amp; South Carolina — day spas, med spas, and massage, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
         <div class="foot-col-h">Explore</div>
         <a href="/spas-near-me/">Spas near me</a>
         <a href="/atlanta/">Atlanta spas</a>
-        <a href="/cities/">All Georgia cities</a>
+        <a href="/cities/">All cities</a>
+        <a href="/georgia/">Georgia spas</a>
+        <a href="/south-carolina/">South Carolina spas</a>
         <a href="/counties/">Spas by county</a>
         <a href="/areas/">Spas by area &amp; zip</a>
         <a href="/black-owned/">Black-owned spas</a>
@@ -1707,13 +1828,15 @@ ${PWA_HEAD}
     <div class="foot-top">
       <div>
         <div class="foot-logo">Unwind<span>Map</span></div>
-        <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
+        <div class="foot-tag">The spa &amp; wellness directory for Georgia &amp; South Carolina — day spas, med spas, and massage, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
         <div class="foot-col-h">Explore</div>
         <a href="/spas-near-me/">Spas near me</a>
         <a href="/atlanta/">Atlanta spas</a>
-        <a href="/cities/">All Georgia cities</a>
+        <a href="/cities/">All cities</a>
+        <a href="/georgia/">Georgia spas</a>
+        <a href="/south-carolina/">South Carolina spas</a>
         <a href="/counties/">Spas by county</a>
         <a href="/areas/">Spas by area &amp; zip</a>
         <a href="/black-owned/">Black-owned spas</a>
@@ -1769,8 +1892,8 @@ for (const e of GA_CITIES) {
 // (statewide Black-owned /black-owned/ is now a home-style page — see homeStylePage above)
 
 // statewide categories
-for (const type of [...new Set(ACTIVE.map(s => s.type))]) {
-  const list = ACTIVE.filter(s => s.type === type);
+for (const type of [...new Set(GA_ACTIVE.map(s => s.type))]) {
+  const list = GA_ACTIVE.filter(s => s.type === type);
   counts.statewide++;
   homeStylePage({
     relPath: `category/${catSlug(type)}`, canonical: `/category/${catSlug(type)}/`, pool: list, activePill: 'all',
@@ -1831,7 +1954,7 @@ const ZIP_AREAS = Object.entries(byZipRaw)
   .map(([zip, arr]) => {
     const city = dominant(arr, 'cityName') || 'Georgia';
     return {
-      zip, city, area: ZIP_LABELS[zip] || city,
+      zip, city, st: dominant(arr, 'state') || 'GA', area: ZIP_LABELS[zip] || city,
       lat: arr.reduce((a, s) => a + s.lat, 0) / arr.length,
       lng: arr.reduce((a, s) => a + s.lng, 0) / arr.length,
     };
@@ -1843,7 +1966,7 @@ for (const z of ZIP_AREAS) {
   const pool = withinArea(z);
   if (!pool.length) continue;
   const ni = pool.length < AREA_INDEX_MIN;
-  const loc = z.area === z.city ? `${z.city}, GA` : `${z.area}, ${z.city}, GA`;
+  const loc = z.area === z.city ? `${z.city}, ${z.st}` : `${z.area}, ${z.city}, ${z.st}`;
   counts.zip = (counts.zip || 0) + 1;
   zipPages.push({ ...z, count: pool.length, ni });
   homeStylePage({
@@ -1851,9 +1974,9 @@ for (const z of ZIP_AREAS) {
     noindex: ni, geoPoint: { lat: z.lat, lng: z.lng }, mapRadius: AREA_RADIUS,
     title: `Best Spas near ${z.zip} — ${loc} (${YEAR}) | UnwindMap`,
     desc: `Find & compare the best day spas, med spas & massage near ${z.zip} (${loc}) — top-rated, sorted by distance, with hours & directions.`,
-    heroEyebrow: `Spas near ${z.zip} · ${z.city}, Georgia`,
+    heroEyebrow: `Spas near ${z.zip} · ${z.city}, ${STATE_INFO[z.st].name}`, st: z.st,
     heroH1: `<em>Spas near</em><br>${z.zip}`,
-    heroSub: `Day spas, med spas, and massage within ${AREA_RADIUS} miles of ${z.area} (${z.zip}), ${z.city}, GA — ratings, hours, and directions.`,
+    heroSub: `Day spas, med spas, and massage within ${AREA_RADIUS} miles of ${z.area} (${z.zip}), ${z.city}, ${z.st} — ratings, hours, and directions.`,
     heroProof: `<strong>${pool.length} ${pool.length === 1 ? 'spa' : 'spas'}</strong> near ${z.zip} · ${z.area}`,
     featEyebrow: 'Closest to you', featH2: `Top spas near ${z.zip}`, spotPlace: `${z.area} (${z.zip})`,
     showBoBand: false, showCities: false, showTesti: false,
@@ -1880,7 +2003,7 @@ const hoodPages = [];
 for (const h of ATL_HOODS) {
   // spas within radius OR whose address explicitly names the neighborhood
   const near = new Set(withinArea(h));
-  for (const s of ACTIVE) if (s.address && s.address.toLowerCase().includes(h.name.toLowerCase())) near.add(s);
+  for (const s of GA_ACTIVE) if (s.address && s.address.toLowerCase().includes(h.name.toLowerCase())) near.add(s);
   const pool = [...near]
     .filter(s => s.lat && s.lng)
     .map(s => ({ s, mi: milesBetween(h, s) }))
@@ -1912,7 +2035,7 @@ for (const h of ATL_HOODS) {
     `<a class="area-link" href="/atlanta/${h.slug}/">${esc(h.name)} <span>${h.count}</span></a>`).join('\n        ');
   // group the zip pages by their dominant city so the hub stays browsable
   const zipByCity = {};
-  for (const z of zipPages) (zipByCity[z.city] ||= []).push(z);
+  for (const z of zipPages) (zipByCity[`${z.city}, ${z.st}`] ||= []).push(z);
   const zipLinks = Object.entries(zipByCity)
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
     .map(([city, zs]) => `<div class="area-group"><h3 class="area-city">${esc(city)}</h3>
@@ -1920,11 +2043,11 @@ for (const h of ATL_HOODS) {
           `<a class="area-link" href="/zip/${z.zip}/">${z.zip}${z.area !== z.city ? ` · ${esc(z.area)}` : ''} <span>${z.count}</span></a>`).join('')}</div></div>`)
     .join('\n      ');
   write('areas', shell({
-    title: 'Spas near you — by neighborhood & zip code in Georgia | UnwindMap',
-    desc: 'Find spas near you in Georgia by neighborhood (Buckhead, Midtown, Sandy Springs) or by zip code. Day spas, med spas & massage sorted by distance.',
+    title: 'Spas near you — by neighborhood & zip code in GA &amp; SC | UnwindMap',
+    desc: 'Find spas near you in Georgia &amp; South Carolina by neighborhood (Buckhead, Midtown, Sandy Springs) or by zip code. Day spas, med spas & massage sorted by distance.',
     path: '/areas/',
     body: `    <section class="hero"><h1>Spas near you</h1>
-      <p>Browse Georgia spas by Atlanta neighborhood or by metro-area zip code — each list is sorted by distance. Looking for the closest spa right now? <a href="/spas-near-me/"><strong>Find spas near me →</strong></a> uses your location to show the nearest ones instantly.</p></section>
+      <p>Browse Georgia &amp; South Carolina spas by Atlanta neighborhood or by metro-area zip code — each list is sorted by distance. Looking for the closest spa right now? <a href="/spas-near-me/"><strong>Find spas near me →</strong></a> uses your location to show the nearest ones instantly.</p></section>
     <h2 class="section">Atlanta neighborhoods</h2>
     <div class="area-links">
         ${hoodLinks || '<a href="/atlanta/">Atlanta spas</a>'}
@@ -1934,7 +2057,7 @@ for (const h of ATL_HOODS) {
         ${zipLinks}
     </div>
     <h2 class="section">Browse by city instead</h2>
-    <p>${liveLinks || '<a href="/cities/">All Georgia cities</a>'}</p>`,
+    <p>${liveLinks || '<a href="/cities/">All cities</a>'}</p>`,
   }));
 }
 
@@ -2040,7 +2163,7 @@ write('search', `<!DOCTYPE html>
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="robots" content="noindex,follow">
-<title>Search spas across Georgia | UnwindMap</title>
+<title>Search spas across Georgia &amp; South Carolina | UnwindMap</title>
 <meta name="description" content="Search every day spa, med spa, and massage studio in the UnwindMap directory by name, city, or service."/>
 <link rel="canonical" href="${BASE_URL}/search/"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -2065,7 +2188,7 @@ ${PWA_HEAD}
     <div class="sec-head">
       <div>
         <div class="eyebrow">Search</div>
-        <h2 class="serif">Search Georgia spas</h2>
+        <h2 class="serif">Search GA &amp; SC spas</h2>
       </div>
       <a class="sec-link" href="/cities/">Browse by city →</a>
     </div>
@@ -2082,7 +2205,7 @@ ${PWA_HEAD}
     <div class="liked-empty" id="search-empty" hidden>
       <div class="le-heart">🔍</div>
       <h2 id="search-empty-h">Search our spa directory</h2>
-      <p id="search-empty-p">Type a spa name, city, or service above. We list day spas, med spas &amp; massage across Georgia — <a href="/cities/">browse by city</a>.</p>
+      <p id="search-empty-p">Type a spa name, city, or service above. We list day spas, med spas &amp; massage across Georgia &amp; South Carolina — <a href="/cities/">browse by city</a>.</p>
     </div>
   </div>
 </section>
@@ -2119,7 +2242,7 @@ write('map', `<!DOCTYPE html>
 ${GA_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="robots" content="noindex,follow">
-<title>Map of spas across Georgia | UnwindMap</title>
+<title>Map of spas across Georgia &amp; South Carolina | UnwindMap</title>
 <meta name="description" content="Every day spa, med spa, and massage studio in the UnwindMap directory, plotted on a map with your location."/>
 <link rel="canonical" href="${BASE_URL}/map/"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -2145,7 +2268,7 @@ ${PWA_HEAD}
     <div class="sec-head">
       <div>
         <div class="eyebrow">On the map</div>
-        <h2 class="serif">Georgia spas, mapped</h2>
+        <h2 class="serif">GA &amp; SC spas, mapped</h2>
       </div>
       <button class="map-locate" type="button" data-map-locate>📍 Show my location</button>
     </div>
@@ -2345,7 +2468,7 @@ ${body}
     <div class="foot-top">
       <div>
         <div class="foot-logo">Unwind<span>Map</span></div>
-        <div class="foot-tag">Georgia's spa & wellness directory — day spas, med spas, and massage across the state, compiled from public business listings and refreshed regularly.</div>
+        <div class="foot-tag">The spa &amp; wellness directory for Georgia &amp; South Carolina — day spas, med spas, and massage, compiled from public business listings and refreshed regularly.</div>
       </div>
       <div class="foot-col">
         <div class="foot-col-h">Explore</div>
@@ -2355,7 +2478,9 @@ ${body}
         <a href="/category/med-spas/">Med spas in GA</a>
         <a href="/areas/">Spas by area &amp; zip</a>
         <a href="/counties/">Spas by county</a>
-        <a href="/cities/">All Georgia cities</a>
+        <a href="/cities/">All cities</a>
+        <a href="/georgia/">Georgia spas</a>
+        <a href="/south-carolina/">South Carolina spas</a>
       </div>
       <div class="foot-col">
         <div class="foot-col-h">For owners</div>

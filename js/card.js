@@ -21,7 +21,8 @@ export function renderCard(spa, opts = {}) {
   const demoStatus = opts.demoStatus;
 
   // location line: full street address when we have it, else City, State ZIP · price
-  const cityState = cityName ? `${cityName}, GA${spa.zip ? ' ' + spa.zip : ''}` : (spa.zip ? `GA ${spa.zip}` : '');
+  const st = spa.state || 'GA';
+  const cityState = cityName ? `${cityName}, ${st}${spa.zip ? ' ' + spa.zip : ''}` : (spa.zip ? `${st} ${spa.zip}` : '');
   const loc = spa.address || cityState;
   const nbhd = esc(loc || '');
   // price — "From $X" from the menu, else the $-tier (the paid layer). PAID-only:
@@ -43,8 +44,9 @@ export function renderCard(spa, opts = {}) {
     ? `<div class="ph-dots">${imgs.map((_, i) => `<span class="ph-dot${i === 0 ? ' on' : ''}"></span>`).join('')}</div>` : '';
   const cardBg = imgs.length ? ` style="--card-img:url('${esc(imgs[0])}')"` : '';
   // Photo credit: imported real-spa photos are pulled from Bing Maps local
-  // listings — attribute them. Local /images/ stock (example seeds) needs none.
-  const fromBing = imgs.some(src => /(^|\.)bing\.com\//.test(String(src)));
+  // listings (hotlinked, or saved locally as /images/spas/*.webp by
+  // scripts/fetch-photos.py) — attribute them. Other /images/ stock needs none.
+  const fromBing = imgs.some(src => /(^|\.)bing\.com\/|^\/images\/spas\//.test(String(src)));
   const photoCredit = fromBing
     ? '<span class="ph-credit">Photo: <a href="https://www.bing.com/maps" target="_blank" rel="noopener nofollow">Bing</a></span>' : '';
 

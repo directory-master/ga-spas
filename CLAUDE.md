@@ -18,7 +18,7 @@ features. The footer shows `v<version> · <git short SHA>` (the `BUILD` constant
 ## What this is
 
 **UnwindMap** (formerly GA.Spas; code name **spas**) — a zero-backend, **SEO-first static directory**
-of **spas across Georgia** (day spas, med spas, massage — *not* salons/nails),
+of **spas across Georgia + South Carolina** (day spas, med spas, massage — *not* salons/nails),
 on a **freemium model**. Deploys to **`https://unwindmap.com`** (formerly `ga.spas.artivicolab.com`) via
 GitHub Pages (repo `directory-master/ga-spas`). Made by **Artivicolab**.
 
@@ -87,17 +87,52 @@ struck-through on `/pricing/`).
 ## Adding listings
 
 **Don't hand-edit `spas-imported.js`.** Import real spas from Bing Maps scraper
-CSVs:
+CSVs **or Maps-Scraper-net (Google Maps) CSVs** (`Maps-Scraper-net_*.csv` — both
+are picked up from `~/Downloads` by default; Google rows are normalized by
+`fromGoogle()` into the same Bing-shaped store schema, `ID = cid:<Cid>`):
 
 ```bash
 node scripts/import-csv.mjs ~/Downloads/Bing_Maps_Scraper_*.csv   # or specific files
+python3 scripts/fetch-photos.py   # save new spas' Bing photos as WebP (skips existing)
+node scripts/import-csv.mjs       # no args = rebuild from store → picks up the local photos
 npm run build:pages
 ```
 
-The importer keeps only GA + spa categories (Day Spa / Med Spa / Massage; excludes
-nail/hair/brow/etc.), dedupes by Bing ID then name+address, MERGES into
-`data/cities/*.json`, and regenerates `spas-imported.js`. Curated seeds in
-`spas.js` must stay `example: true`.
+**Spa photos are self-hosted WebP**, not hotlinked: `fetch-photos.py` saves each
+Bing "Featured image" to `images/spas/<sha1(url)[:16]>.webp` (q78, ≤640px wide),
+and the importer's `localPhoto()` swaps the Bing URL for that path when the file
+exists (else keeps the Bing URL as a fallback). Cards still show the
+"Photo: Bing" credit for these.
+
+The importer keeps only listed states (`STATES` in the importer: GA + SC) + spa
+categories (Day Spa / Med Spa / Massage; for Google rows only the **primary**
+category counts; excludes nail/hair/brow/pool/etc.), dedupes by ID then
+name+address, MERGES into `data/cities/*.json`, and regenerates
+`spas-imported.js`. Google rows that duplicate an existing Bing spa (same name
+within ~0.3 mi, or same phone in the same town) are dropped — the Bing row wins.
+Google rows get **no photo** (their thumbnails are tiny hotlinks). Curated seeds
+in `spas.js` must stay `example: true`.
+
+## Multi-state (GA + SC)
+
+- Each spa has `state` (`'GA'` default). **GA keeps bare city slugs** (`/atlanta/`);
+  **other states get suffixed slugs** (`/columbia-sc/`, store file
+  `data/cities/columbia-sc.json`) so city names never collide across states.
+- Generator: `STATE_INFO` + `stOf(spa)`; city/zip pages take copy, schema
+  (`addressRegion`, `containedInPlace`, breadcrumb) and `geo.region` from the
+  page's state. `homeStylePage({ st })` scopes the browse-by-city block to that state.
+- **Home `/` is multi-state** and built from `STATE_INFO`: a "Spas by state" card
+  per state (→ its hub), a cross-state Top 10, top cities from every state, and
+  the site-level `WebSite`/`Organization` schema. A new state shows up there
+  automatically (`st: 'ALL'` pseudo-state = no `geo.region`).
+- **Each state has a hub**: **`/georgia/`** (the former Georgia home — Top 10 +
+  superlative spots, counties, Black-owned band) and **`/south-carolina/`**.
+  Breadcrumbs on city pages point at the state hub (`STATE_INFO[st].hub`).
+- **Georgia-wide surfaces stay GA-only** (`GA_ACTIVE`/`liveGA`): `/georgia/`,
+  `/category/*`, counties, Black-owned, Atlanta neighborhoods.
+- `/cities/` has a grid per state; footers link both hubs.
+- To add a state: add it to `STATES` (importer) and `STATE_INFO` (generator),
+  then a hub page like the SC one.
 
 **Spas-only store — never warehouse non-spa raw scraps.** The single `isSpaRow`
 gate (GA address + spa category + spa-name rules, with a tight `med spa` rescue)
@@ -134,6 +169,11 @@ nail directory is ever wanted, re-scrape for it separately.
   - **APPEND new variants, never reorder/remove** — the modulo assignment is
     index-based, so a reorder reshuffles every page and resets the experiment.
   - Assignment is **deterministic & stable** across rebuilds (no diff churn).
+    Title variants are **sticky**: a page that already appears in
+    `data/copy-variants.json` keeps its `t`; the geo-rank formula only assigns
+    NEW pages (else every new town shifts later ranks and resets the
+    experiment). GA cities rank before other states for the same reason.
+    Don't delete that file.
     The build writes **`data/copy-variants.json`** (`{path,t,d}`, not in the
     sitemap) — join the GSC Pages export on `path` to aggregate CTR per variant.
   - Black-owned pages stay **out of the rotation** (bespoke "support" copy).
