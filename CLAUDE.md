@@ -15,6 +15,10 @@ features. The footer shows `v<version> · <git short SHA>` (the `BUILD` constant
 > no real content change. That's why the tree looks "dirty" right after a commit.
 > It's cosmetic — discard it (`git checkout -- .`) before committing if needed.
 
+> **Analytics:** GA4 loads only through the owner-switch loader in `GA_HEAD`. Read
+> "Owner switch (GA4)" under "Analytics & consent" before touching any page head,
+> template or tag.
+
 ## What this is
 
 **UnwindMap** (formerly GA.Spas; code name **spas**) — a zero-backend, **SEO-first static directory**
@@ -210,8 +214,43 @@ nail directory is ever wanted, re-scrape for it separately.
 - **GA4** `G-Y842GGLJVN`, injected into every page `<head>` (`GA_HEAD`).
 - **Consent Mode v2**: storage **denied by default in EEA/UK/CH**, granted
   elsewhere; `js/consent.js` shows the opt-in banner and stores the choice.
-- GA only collects once the site is **deployed live** — the tag has to run on the
-  real domain.
+- GA only collects on the **live domain**: the loader adds gtag.js only on
+  `unwindmap.com` or `www.unwindmap.com` (see below).
+
+### Owner switch (GA4)
+
+Standing rule (owner 2026-12-25), same switch as every other live site of the owner.
+
+- **What it does:** opening any page with `?owner-gradi-7429` saves localStorage
+  `owner-gradi-7429` = `1` in that browser; from then on gtag.js is never added on
+  that device (no request to googletagmanager.com or google-analytics.com, nothing
+  counted). `?owner-gradi-7429=off` removes the flag. Nothing is shown to anyone.
+  Links: https://unwindmap.com/?owner-gradi-7429 and
+  https://unwindmap.com/?owner-gradi-7429=off
+- **Where:** `GA_LOADER` (constants `OWNER_PARAM`, `OWNER_KEY`) in
+  `scripts/generate-pages.mjs`, the first script of `GA_HEAD`, which every generated
+  page carries. It runs before the tag would load and appends the gtag.js script
+  only when the browser is not flagged and the host is live. The inline
+  `dataLayer`/`gtag()` stub, Consent Mode defaults, `js/consent.js` banner and
+  `js/analytics.js` events are unchanged and still run, so calls never throw (they
+  only fill `dataLayer`).
+- **Live host only:** GA loads only when `location.hostname` is `unwindmap.com` or
+  `www.unwindmap.com`. Localhost, previews and copies never load it.
+- **Test opt-in:** a browser test that needs GA hits on another host sets
+  localStorage `ga-local` = `1` first.
+- **Rule for future work:** any new page, template, hand-written page, 404 or embed,
+  and any GA/tag change, must use `GA_HEAD` (or copy `GA_LOADER` verbatim) so the
+  inline check runs before the tag loads. Never add a plain
+  `<script src="https://www.googletagmanager.com/...">`, a GTM container or a
+  second GA sender that skips it. Pages the generator no longer writes (orphans
+  like `zip/31005/`) are not rebuilt: patch or delete them.
+- **Verify:** after `npm run build:pages`,
+  `grep -rl 'async src="https://www.googletagmanager' --include='*.html' .` must
+  print nothing and `grep -rL owner-gradi-7429 --include='*.html' .` only the
+  Search Console file. Then headless Chrome, counting requests to
+  googletagmanager.com/google-analytics.com: live host (or `page.route` emulating
+  it) loads the tag; `?owner-gradi-7429` then two more pages: 0; `?owner-gradi-7429=off`:
+  loads again; localhost: 0.
 
 ## Conventions
 

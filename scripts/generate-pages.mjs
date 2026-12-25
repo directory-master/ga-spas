@@ -67,8 +67,16 @@ const PWA_HEAD = `<link rel="manifest" href="/manifest.webmanifest"/>
 // card interaction (call / website / directions / save / claim / open) and every
 // button & outbound link click.
 const GA_ID = 'G-Y842GGLJVN';
-const GA_HEAD = `<!-- Google tag (gtag.js) + Consent Mode v2 (GDPR) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
+// Owner switch (CLAUDE.md "Owner switch (GA4)"): `?owner-gradi-7429` saves
+// localStorage OWNER_KEY=1 and `?owner-gradi-7429=off` removes it. GA_LOADER runs
+// before gtag.js would load and adds it only when this browser is not flagged and
+// the host is the live domain (or localStorage `ga-local` is set for tests).
+// gtag()/dataLayer stay defined either way, so calls never throw.
+const OWNER_PARAM = 'owner-gradi-7429';
+const OWNER_KEY = 'owner-gradi-7429';
+const GA_LOADER = `<script>(function(){var l=false;try{var k='${OWNER_KEY}',m=new URLSearchParams(location.search).get('${OWNER_PARAM}');if(m!==null){if(m==='off')localStorage.removeItem(k);else localStorage.setItem(k,'1')}if(localStorage.getItem(k))return;l=!!localStorage.getItem('ga-local')}catch(e){}if(!l&&!/^(www\\.)?unwindmap\\.com$/.test(location.hostname))return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';document.head.appendChild(s)})()</script>`;
+const GA_HEAD = `<!-- Google tag (gtag.js) + Consent Mode v2 (GDPR), gated by the owner switch -->
+${GA_LOADER}
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
