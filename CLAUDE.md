@@ -242,7 +242,9 @@ Standing rule (owner 2026-12-25), same switch as every other live site of the ow
   and any GA/tag change, must use `GA_HEAD` (or copy `GA_LOADER` verbatim) so the
   inline check runs before the tag loads. Never add a plain
   `<script src="https://www.googletagmanager.com/...">`, a GTM container or a
-  second GA sender that skips it. Pages the generator no longer writes (orphans
+  second GA sender that skips it. `sw.js` serves cached HTML first, so after a
+  change to the loader bump its `CACHE` name to purge pages cached without it.
+  Pages the generator no longer writes (orphans
   like `zip/31005/`) are not rebuilt: patch or delete them.
 - **Verify:** after `npm run build:pages`,
   `grep -rl 'async src="https://www.googletagmanager' --include='*.html' .` must

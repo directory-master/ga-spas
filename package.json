@@ -1,6 +1,6 @@
 {
   "name": "spas",
-  "version": "0.31.1",
+  "version": "0.31.2",
   "private": true,
   "type": "module",
   "description": "Static Georgia spa & salon directory.",
