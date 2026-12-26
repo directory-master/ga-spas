@@ -105,7 +105,7 @@ export function renderCard(spa, opts = {}) {
   // NO photo, NO hours, NO services, NO description, NO distance. Plus the claim
   // upsell (unless noClaim). Like button kept (a user feature, not a tier perk). --
   if (tier === 'free') {
-    const claim = `mailto:artivicolab@gmail.com?subject=${encodeURIComponent('UnwindMap Claiming Listing: ' + spa.name)}`;
+    const claim = `mailto:hello@unwindmap.com?subject=${encodeURIComponent('UnwindMap Claiming Listing: ' + spa.name)}`;
     const claimHtml = opts.noClaim ? '' : `\n            <a class="card-claim" href="${claim}" data-claim="${esc(spa.name)}" data-claim-city="${esc(cityName || '')}">💲 Own this spa? Add your prices &amp; deals →</a>`;
     const boPill = spa.blackOwned ? '<span class="bo-pill">✦ Black-Owned</span>' : '';
     // CLAIMED free listing — has an image (owner contacted us). Photo on top

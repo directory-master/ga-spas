@@ -383,7 +383,8 @@ ${body}
       <div class="footer-col">
         <h4>Company</h4>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com" translate="no">hello@unwindmap.com</a>
         <a href="/privacy/">Privacy policy</a>
         <a href="/terms/">Terms of service</a>
       </div>
@@ -1035,7 +1036,8 @@ ${showTesti ? `<section class="band testi-band">
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com" translate="no">hello@unwindmap.com</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
@@ -1275,7 +1277,8 @@ ${PWA_HEAD}
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com" translate="no">hello@unwindmap.com</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
@@ -1379,7 +1382,7 @@ ${PWA_HEAD}
         <div class="tier-name">Free</div>
         <div class="tier-price">$0<span>/mo</span></div>
         <div class="tier-tag">The ghost listing. Exists, but barely.</div>
-        <a class="tier-cta ghost" href="mailto:artivicolab@gmail.com?subject=UnwindMap%20List%20My%20Spa%20(Free)">List free →</a>
+        <a class="tier-cta ghost" href="mailto:hello@unwindmap.com?subject=UnwindMap%20List%20My%20Spa%20(Free)">List free →</a>
         <ul class="tier-feats">
           ${tierFeats(FREE_FEATS)}
         </ul>
@@ -1389,7 +1392,7 @@ ${PWA_HEAD}
         <div class="tier-name">Standard</div>
         <div class="tier-price"><s>$49</s> $9<span>/mo</span></div>
         <div class="tier-tag">A complete, professional card. Looks credible.</div>
-        <a class="tier-cta" href="mailto:artivicolab@gmail.com?subject=UnwindMap%20Standard%20Listing%20(%249%2Fmo)">Go Standard →</a>
+        <a class="tier-cta" href="mailto:hello@unwindmap.com?subject=UnwindMap%20Standard%20Listing%20(%249%2Fmo)">Go Standard →</a>
         <ul class="tier-feats">
           ${tierFeats(STD_FEATS)}
         </ul>
@@ -1400,15 +1403,15 @@ ${PWA_HEAD}
         <div class="tier-name">Premium</div>
         <div class="tier-price"><s>$149</s> $20<span>/mo</span></div>
         <div class="tier-tag">The full card. Packed. Stands out immediately.</div>
-        <a class="tier-cta" href="mailto:artivicolab@gmail.com?subject=UnwindMap%20Premium%20Listing%20(%2420%2Fmo)">Go Premium →</a>
+        <a class="tier-cta" href="mailto:hello@unwindmap.com?subject=UnwindMap%20Premium%20Listing%20(%2420%2Fmo)">Go Premium →</a>
         <ul class="tier-feats">
           ${tierFeats(PREM_FEATS)}
         </ul>
       </article>
 
     </div>
-    <div class="bo-free">✦ <strong>The Black-owned badge is free on every plan</strong> — even Free. Just message us from your business email and we'll verify and add it. <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20Black-owned%20verification">Verify your spa →</a></div>
-    <p class="pricing-note">Three tiers. One card. The difference is visible at a glance — free cards look thin, standard cards look solid, premium cards look like the place you want to book. Questions? <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>.</p>
+    <div class="bo-free">✦ <strong>The Black-owned badge is free on every plan</strong> — even Free. Just message us from your business email and we'll verify and add it. <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20Black-owned%20verification">Verify your spa →</a></div>
+    <p class="pricing-note">Three tiers. One card. The difference is visible at a glance — free cards look thin, standard cards look solid, premium cards look like the place you want to book. Questions? <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20enquiry">Contact us</a>.</p>
   </div>
 </section>
 
@@ -1441,7 +1444,8 @@ ${PWA_HEAD}
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com" translate="no">hello@unwindmap.com</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
@@ -1745,7 +1749,8 @@ ${(() => { const ai = areaIntro(c.listings, `in ${esc(c.name)} County, GA`, '', 
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com" translate="no">hello@unwindmap.com</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
@@ -1859,7 +1864,8 @@ ${PWA_HEAD}
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com" translate="no">hello@unwindmap.com</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
@@ -1887,7 +1893,7 @@ for (const e of GA_CITIES) {
     path: `/${e.slug}/`, noindex: true,
     body: `    <section class="hero">
       <h1>Spas in ${esc(e.name)}</h1>
-      <p>We're expanding our spa directory to ${esc(e.name)}, GA. No spas are listed here yet — if you own or know a great spa in ${esc(e.name)}, <a href="mailto:artivicolab@gmail.com?subject=${encodeURIComponent('Add a spa in ' + e.name)}">tell us</a> and we'll add it.</p>
+      <p>We're expanding our spa directory to ${esc(e.name)}, GA. No spas are listed here yet — if you own or know a great spa in ${esc(e.name)}, <a href="mailto:hello@unwindmap.com?subject=${encodeURIComponent('Add a spa in ' + e.name)}">tell us</a> and we'll add it.</p>
     </section>
     <h2 class="section">Browse spas in nearby cities</h2>
     <p>${liveLinks || '<a href="/">See all cities</a>'}</p>
@@ -2500,7 +2506,8 @@ ${body}
       <div class="foot-col">
         <div class="foot-col-h">Company</div>
         <a href="/pricing/">Pricing</a>
-        <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20enquiry">Contact us</a>
+        <a href="mailto:hello@unwindmap.com" translate="no">hello@unwindmap.com</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
@@ -2547,7 +2554,7 @@ write('privacy', brandPage({
       <p>UnwindMap is intended for adults and is not directed to children under 13.</p>
 
       <h2>Contact</h2>
-      <p>Questions, corrections, or removal requests: <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20privacy%20request">email us</a>. This policy may be updated; the date above reflects the latest version.</p>
+      <p>Questions, corrections, or removal requests: email <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20privacy%20request" translate="no">hello@unwindmap.com</a>. This policy may be updated; the date above reflects the latest version.</p>
     </section>`,
 }));
 
@@ -2583,7 +2590,7 @@ write('terms', brandPage({
       <p>These terms are governed by the laws of the State of Georgia, USA.</p>
 
       <h2>Contact</h2>
-      <p>UnwindMap is made by <a href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a>. Questions about these terms? <a href="mailto:artivicolab@gmail.com?subject=UnwindMap%20terms%20question">Email us</a>. We may update these terms; the date above reflects the latest version.</p>
+      <p>UnwindMap is made by <a href="https://artivicolab.com" target="_blank" rel="noopener">Artivicolab</a>. Questions about these terms? <a href="mailto:hello@unwindmap.com?subject=UnwindMap%20terms%20question">Email us</a>. We may update these terms; the date above reflects the latest version.</p>
     </section>`,
 }));
 

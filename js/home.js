@@ -551,7 +551,7 @@ document.querySelectorAll('.card-tags-wrap').forEach((wrap, idx) => {
 // Pressing "Send" composes everything into a plain-text body and opens their mail
 // client pre-filled — exactly like the old mailto, just with the text already in.
 (() => {
-  const CLAIM_EMAIL = 'artivicolab@gmail.com';
+  const CLAIM_EMAIL = 'hello@unwindmap.com';
   const AMENITIES = ['Free parking', 'Couples room', 'Walk-ins welcome', 'Gift cards'];
   let modal = null, nameEl = null, currentName = '', currentCity = '';
 

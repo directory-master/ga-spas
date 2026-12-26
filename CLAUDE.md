@@ -85,8 +85,10 @@ struck-through on `/pricing/`).
   email — not a paid perk).
 - Free cards show a **"Own this spa? …"** claim CTA; city/zip pages also show
   **Premium + Standard "claim this spot"** cards (open an in-page modal → `mailto`).
-- Claim / lead emails go to **`artivicolab@gmail.com`** — but **never render that
-  address as visible text** anywhere.
+- Claim / lead emails go to **`hello@unwindmap.com`** (owner 2026-12-25; it replaced the old ArtivicoLab Gmail
+  address and the "never render" rule). Always `mailto:` links (`generate-pages.mjs`, `js/card.js`, `js/home.js`);
+  the footer's Company column shows the address as a link under "Contact us", and the privacy page shows it.
+  Use no other address: `grep -rlE "artivicolab[@]gmail" .` prints nothing.
 
 ## Adding listings
 
@@ -260,7 +262,6 @@ Standing rule (owner 2026-12-25), same switch as every other live site of the ow
   city slug.
 - Site text is **selectable/copyable** (good for sharing + SEO) — don't re-add
   copy/selection blocking.
-- Footer credits **Artivicolab** (`artivicolab.com`); contact via that site, never
-  the gmail.
+- Footer credits **Artivicolab** (`artivicolab.com`); the contact address is `hello@unwindmap.com` (see above).
 - Deploy = `git push` to `main` → GitHub Pages rebuilds. Verification, sitemap
   submission, and indexing all require the live deploy.
